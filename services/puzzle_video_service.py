@@ -40,10 +40,12 @@ def _fit_cover(image: Image.Image) -> Image.Image:
 
 def _background(index: int, backgrounds: List[str]) -> Image.Image:
     if backgrounds:
+        image_path = backgrounds[index % len(backgrounds)]
         try:
-            return _fit_cover(Image.open(backgrounds[index % len(backgrounds)]))
-        except (OSError, ValueError):
-            pass
+            with Image.open(image_path) as source:
+                return _fit_cover(source)
+        except (OSError, ValueError) as exc:
+            raise RuntimeError(f"Could not load background image '{image_path}': {exc}") from exc
     # Pastel fallback keeps the generator usable before custom art is added.
     top = (random.randint(220, 245), random.randint(225, 245), 255)
     bottom = (255, random.randint(235, 250), random.randint(220, 245))
@@ -189,10 +191,15 @@ def create_puzzle_video(questions: Iterable[Dict[str, str]], output_path: str = 
 
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     os.makedirs("generated/slides", exist_ok=True)
-    background_paths = sorted(
-        str(path) for path in Path("assets/backgrounds").glob("*")
-        if path.suffix.lower() in {".jpg", ".jpeg", ".png"}
-    )
+    image_extensions = {".jpg", ".jpeg", ".png"}
+    image_directories = (Path("assets"), Path("assets/backgrounds"))
+    background_paths = sorted({
+        str(path)
+        for directory in image_directories
+        if directory.is_dir()
+        for path in directory.iterdir()
+        if path.is_file() and path.suffix.lower() in image_extensions
+    })
     clips, used_images = [], []
     try:
         intro_path = "generated/slides/intro.png"

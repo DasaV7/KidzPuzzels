@@ -41,9 +41,11 @@ ADMIN_EMAIL = "admin@example.com"
 
 YouTube uploads are explicitly marked `selfDeclaredMadeForKids = true`; confirm the channel's audience and other upload settings before publishing.
 
-## Video format
+## Video format and assets
 
-The episode begins and ends with a friendly title slide. Each question displays three large choices and a 10-second animated progress bar, followed by a highlighted correct answer. Rendered video is H.264 MP4, 1280x720, 24 fps. Optional background images can be placed in `assets/backgrounds/`; pastel fallback backgrounds are generated when no images are present. Optional fonts are read from `assets/fonts/`.
+After loading questions, use the prominent **Create 10-question video** button above the question table. The episode begins and ends with a friendly title slide; each question displays three large choices and a 10-second animated countdown, followed by a highlighted correct answer. Rendered video is H.264 MP4, 1280x720, 24 fps. Each episode requires at least 10 questions in the selected category (or ten across all categories).
+
+JPG/JPEG/PNG backgrounds can be placed directly in `assets/` or in `assets/backgrounds/`; both locations are searched by the video service. Backgrounds are resized to cover the 1280x720 frame. If none are available, the app uses generated pastel backgrounds. Optional fonts are read from `assets/fonts/`.
 
 ## Deployment notes
 

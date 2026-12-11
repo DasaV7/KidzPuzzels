@@ -21,7 +21,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 st.markdown('<div class="main-title">🧩 Kids Puzzle Video Generator</div>', unsafe_allow_html=True)
 st.markdown('<div class="sub-title">A cheerful 10-question quiz for little learners</div>', unsafe_allow_html=True)
-st.info("Each episode uses 10 questions from your Google Sheet. Children see three choices, get 10 seconds to think, then the correct answer is revealed.")
+st.info("Load your questions, then create a video with 10 puzzles, three choices, a 10-second countdown, and animated answer reveals. Background JPG/PNG images are read from assets/ or assets/backgrounds/.")
 
 with st.sidebar:
     st.header("Episode settings")
@@ -56,19 +56,20 @@ if questions:
     categories = sorted({row["Category"] for row in questions})
     category_filter = st.selectbox("Question category", ["All categories"] + categories, key="category_choice")
     eligible = questions if category_filter == "All categories" else [q for q in questions if q["Category"] == category_filter]
-    st.caption(f"{len(eligible)} questions available for this selection. The video always contains exactly 10.")
-    if len(eligible) < 10:
-        st.warning("Choose another category or add more rows: at least 10 questions are needed in the selected set.")
-    st.dataframe(eligible[:25], use_container_width=True, hide_index=True)
 
-    if st.button("🎬 Create 10-question video" + (" and upload" if upload_enabled else ""),
+    st.subheader("Create your puzzle video")
+    st.caption(f"{len(eligible)} questions available for this selection. Exactly 10 are used in each video.")
+    if len(eligible) < 10:
+        st.warning("Add more questions to this category or choose All categories. At least 10 eligible questions are required before video generation is enabled.")
+
+    if st.button("🎬 Create 10-question video" + (" and upload" if upload_enabled else " only"),
                  type="primary", use_container_width=True, disabled=len(eligible) < 10):
         chosen = random.sample(eligible, 10)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         video_path = f"generated/{safe_video_filename(video_title)}_{timestamp}.mp4"
         try:
             with st.status("Creating your puzzle episode...", expanded=True) as status:
-                st.write("Drawing colorful question and answer slides...")
+                st.write("Drawing colorful question and answer slides from your assets folder...")
                 video_path, _ = create_puzzle_video(chosen, output_path=video_path)
                 status.update(label="Video rendered", state="complete")
             youtube_url = None
@@ -89,6 +90,9 @@ if questions:
             st.success("Puzzle video is ready!")
         except Exception as exc:
             st.error(f"Video workflow failed: {exc}")
+
+    st.subheader("Loaded questions")
+    st.dataframe(eligible[:25], use_container_width=True, hide_index=True)
 
 result = st.session_state.puzzle_result
 if result:
