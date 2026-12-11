@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import re
@@ -13,8 +14,8 @@ from moviepy.editor import ImageClip, VideoClip, concatenate_videoclips
 WIDTH, HEIGHT = 1280, 720
 FPS = 24
 PALETTE = ["#FF6B6B", "#FFD93D", "#6BCB77", "#4D96FF", "#FF8FAB", "#845EC2"]
-CARD_COLORS = ["#FFE0E6", "#DDF4FF", "#E4FFD9"]
-CARD_OUTLINES = ["#FF6B6B", "#4D96FF", "#6BCB77"]
+CARD_COLORS = ["#FFE0E6", "#DDF4FF", "#F0E3FF"]
+CARD_OUTLINES = ["#FF6B6B", "#4D96FF", "#845EC2"]
 INK = "#263238"
 FONT_CACHE = {}
 
@@ -97,6 +98,16 @@ def _center_text(draw, text: str, y: int, font, fill=INK, stroke_width=0, stroke
     draw.text((x, y), text, font=font, fill=fill, stroke_width=stroke_width, stroke_fill=stroke_fill)
 
 
+def _draw_star(draw, center_x: float, center_y: float, radius: float, color: str, rotation: float = -math.pi / 2):
+    points = []
+    for point in range(10):
+        angle = rotation + point * math.pi / 5
+        point_radius = radius if point % 2 == 0 else radius * 0.45
+        points.append((center_x + math.cos(angle) * point_radius,
+                       center_y + math.sin(angle) * point_radius))
+    draw.polygon(points, fill=color)
+
+
 def _wrap_text(draw, text: str, font, max_width: int) -> List[str]:
     words, lines, current = text.split(), [], ""
     for word in words:
@@ -121,7 +132,6 @@ def _question_slide(question: Dict[str, str], number: int, background: Image.Ima
     draw.rounded_rectangle((32, 24, 1248, 674), radius=42, fill=(255, 255, 255, 240),
                            outline="#845EC2", width=7)
 
-    # Bright header panel and badges establish a cheerful, easy-to-follow visual hierarchy.
     draw.rounded_rectangle((58, 48, 1222, 272), radius=34, fill="#FFE66D", outline="#FF9F1C", width=5)
     category = question.get("Category", "Fun Puzzle").strip() or "Fun Puzzle"
     draw.rounded_rectangle((83, 67, 335, 116), radius=22, fill="#845EC2", outline="white", width=2)
@@ -135,41 +145,49 @@ def _question_slide(question: Dict[str, str], number: int, background: Image.Ima
     while len(lines) > 2 and prompt_font.size > 40:
         prompt_font = _font(prompt_font.size - 4)
         lines = _wrap_text(draw, prompt, prompt_font, 1080)
-    if len(lines) > 2:
-        lines = lines[:2]
+    lines = lines[:2]
     line_height = prompt_font.size + 8
     text_height = len(lines) * line_height
     prompt_y = 140 + max(0, (112 - text_height) // 2)
     for line_index, line in enumerate(lines):
         _center_text(draw, line, prompt_y + line_index * line_height, prompt_font,
                      fill="#30205D", stroke_width=1, stroke_fill="white")
+    _draw_star(draw, 74, 236, 13, "#FF6B6B")
+    _draw_star(draw, 1205, 236, 13, "#4D96FF")
 
     options = [("A", question["OptionA"].strip()), ("B", question["OptionB"].strip()),
                ("C", question["OptionC"].strip())]
-    card_top, card_h, gap = 292, 103, 14
+    card_left, card_right = 205, 1075
+    card_top, card_h, gap = 300, 90, 17
     for option_index, (letter, text) in enumerate(options):
         y = card_top + option_index * (card_h + gap)
         is_correct = text.casefold() == question["Correct"].strip().casefold()
         if reveal and is_correct:
-            fill, outline, text_color, mark = "#7BE495", "#168A45", "#104D2B", "✓"
+            fill, outline, text_color = "#7BE495", "#168A45", "#104D2B"
         else:
-            fill, outline, text_color, mark = CARD_COLORS[option_index], CARD_OUTLINES[option_index], INK, ""
-        draw.rounded_rectangle((88, y, 1192, y + card_h), radius=28,
+            fill, outline, text_color = CARD_COLORS[option_index], CARD_OUTLINES[option_index], INK
+        draw.rounded_rectangle((card_left, y, card_right, y + card_h), radius=27,
                                fill=fill, outline=outline, width=6 if reveal and is_correct else 4)
-        draw.ellipse((111, y + 16, 183, y + 88), fill=CARD_OUTLINES[option_index], outline="white", width=3)
+        draw.ellipse((card_left + 17, y + 9, card_left + 89, y + 81),
+                     fill=CARD_OUTLINES[option_index], outline="white", width=3)
         letter_font = _font(34)
         letter_box = draw.textbbox((0, 0), letter, font=letter_font)
-        draw.text((147 - (letter_box[2] - letter_box[0]) // 2, y + 31), letter,
+        draw.text((card_left + 53 - (letter_box[2] - letter_box[0]) // 2, y + 26), letter,
                   font=letter_font, fill="white", stroke_width=1, stroke_fill="#263238")
 
-        option_font = _font(52 if len(text) <= 15 else 46)
-        while draw.textbbox((0, 0), text, font=option_font)[2] > 900 and option_font.size > 32:
+        option_font = _font(50 if len(text) <= 15 else 44)
+        while draw.textbbox((0, 0), text, font=option_font)[2] > 640 and option_font.size > 32:
             option_font = _font(option_font.size - 2)
         option_bbox = draw.textbbox((0, 0), text, font=option_font)
         option_y = y + (card_h - (option_bbox[3] - option_bbox[1])) // 2 - option_bbox[1]
-        draw.text((220, option_y), text, font=option_font, fill=text_color)
-        if mark:
-            draw.text((1110, y + 19), mark, font=_font(52), fill="#116B38", stroke_width=1, stroke_fill="white")
+        draw.text((card_left + 123, option_y), text, font=option_font, fill=text_color)
+
+        if reveal and is_correct:
+            badge_x, badge_y, badge_radius = card_right - 52, y + card_h // 2, 25
+            draw.ellipse((badge_x - badge_radius, badge_y - badge_radius,
+                          badge_x + badge_radius, badge_y + badge_radius), fill="#168A45", outline="white", width=3)
+            draw.line([(badge_x - 12, badge_y), (badge_x - 3, badge_y + 9), (badge_x + 14, badge_y - 11)],
+                      fill="white", width=7, joint="curve")
 
     if reveal:
         footer = f"Brilliant! The answer is {question['Correct']}!"
@@ -185,7 +203,7 @@ def _question_slide(question: Dict[str, str], number: int, background: Image.Ima
 
 
 def _countdown_clip(image_path: str, duration: float):
-    """Still puzzle slide with a smoothly advancing visible progress bar."""
+    """Animate the timer bar and a cheerful star that follows the remaining time."""
     base = Image.open(image_path).convert("RGB")
     bar_left, bar_top, bar_width, bar_height = 110, 691, 1060, 16
 
@@ -194,13 +212,43 @@ def _countdown_clip(image_path: str, duration: float):
         draw = ImageDraw.Draw(frame)
         draw.rounded_rectangle((bar_left, bar_top, bar_left + bar_width, bar_top + bar_height),
                                radius=8, fill="#FFFFFF", outline="#845EC2", width=2)
-        progress_width = int(bar_width * max(0.0, min(1.0, t / duration)))
+        progress = max(0.0, min(1.0, t / duration))
+        progress_width = int(bar_width * progress)
         if progress_width:
             draw.rounded_rectangle((bar_left, bar_top, bar_left + progress_width, bar_top + bar_height),
                                    radius=8, fill="#FF6B6B")
+        star_x = bar_left + progress_width
+        star_y = bar_top - 5 + math.sin(t * 7) * 4
+        _draw_star(draw, star_x, star_y, 13, "#FFD93D", rotation=t * 1.8 - math.pi / 2)
         return np.array(frame)
 
     return VideoClip(make_frame=make_frame, duration=duration).set_fps(FPS).fadein(0.45).fadeout(0.35)
+
+
+def _answer_reveal_clip(image_path: str, duration: float, correct_index: int):
+    """Pulse the correct card and animate sparkles around its illustrated checkmark."""
+    base = Image.open(image_path).convert("RGB")
+    card_left, card_right = 205, 1075
+    card_top, card_h, gap = 300, 90, 17
+    card_y = card_top + correct_index * (card_h + gap)
+    badge_x, badge_y = card_right - 52, card_y + card_h // 2
+
+    def make_frame(t):
+        frame = base.copy()
+        draw = ImageDraw.Draw(frame)
+        pulse = (math.sin(t * 9) + 1) / 2
+        outline_width = 4 + int(pulse * 5)
+        draw.rounded_rectangle((card_left, card_y, card_right, card_y + card_h), radius=27,
+                               outline="#FFD93D", width=outline_width)
+        for index in range(3):
+            angle = t * 5 + index * (2 * math.pi / 3)
+            sparkle_x = badge_x + math.cos(angle) * (37 + pulse * 4)
+            sparkle_y = badge_y + math.sin(angle) * (34 + pulse * 3)
+            radius = 8 + int(pulse * 3)
+            _draw_star(draw, sparkle_x, sparkle_y, radius, PALETTE[index + 1], rotation=angle)
+        return np.array(frame)
+
+    return VideoClip(make_frame=make_frame, duration=duration).set_fps(FPS).fadein(0.25).fadeout(0.2)
 
 
 def _validate_question(row: Dict[str, str], index: int) -> None:
@@ -264,8 +312,13 @@ def create_puzzle_video(questions: Iterable[Dict[str, str]], output_path: str = 
             answer_path = f"generated/slides/answer_{index:02d}.png"
             _question_slide(question, index, bg, question_path, reveal=False)
             _question_slide(question, index, bg, answer_path, reveal=True)
+            correct_index = next(
+                option_index
+                for option_index, key in enumerate(("OptionA", "OptionB", "OptionC"))
+                if question[key].strip().casefold() == question["Correct"].strip().casefold()
+            )
             clips.append(_countdown_clip(question_path, 10.0))
-            clips.append(ImageClip(answer_path).set_duration(answer_seconds).fadein(0.35).fadeout(0.25))
+            clips.append(_answer_reveal_clip(answer_path, answer_seconds, correct_index))
             used_images.extend([os.path.basename(question_path), os.path.basename(answer_path)])
 
         outro_path = "generated/slides/outro.png"
