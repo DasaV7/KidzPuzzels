@@ -13,7 +13,7 @@ FFmpeg must be installed and available on `PATH` for MoviePy to render MP4.
 
 ## Google Sheet
 
-Create a worksheet named `Questions` (or configure `questions_worksheet` in secrets) with these exact headers in row 1:
+By default, the app opens the spreadsheet named `Birthday Video Names` and reads the worksheet named `Puzzels`. You can override these defaults in Streamlit secrets with `spreadsheet_name` and `questions_worksheet`; an optional `spreadsheet_id` can be used instead of looking up the spreadsheet by title. The worksheet must have these exact headers in row 1:
 
 `Question | OptionA | OptionB | OptionC | Correct | Category`
 
@@ -21,13 +21,15 @@ Share the spreadsheet with the service-account email as a Viewer. At least 10 va
 
 ## Streamlit secrets
 
-Reuse corresponding credentials from HBD_Songs, entered privately in this app's Streamlit secrets:
+Configure the Google Sheets service account and YouTube OAuth refresh-token credentials in this app's Streamlit secrets; do not commit credentials:
 
 ```toml
 [sheets]
-spreadsheet_id = "YOUR_GOOGLE_SPREADSHEET_ID"
-questions_worksheet = "Questions"
+spreadsheet_name = "Birthday Video Names"
+questions_worksheet = "Puzzels"
 service_account = '''{"type":"service_account", ...}'''
+# Optional: use this instead of spreadsheet_name
+# spreadsheet_id = "YOUR_GOOGLE_SPREADSHEET_ID"
 
 YOUTUBE_CLIENT_ID = "..."
 YOUTUBE_CLIENT_SECRET = "..."

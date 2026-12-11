@@ -9,6 +9,8 @@ SCOPES = [
     "https://www.googleapis.com/auth/drive.readonly",
 ]
 REQUIRED_HEADERS = ["Question", "OptionA", "OptionB", "OptionC", "Correct", "Category"]
+DEFAULT_SPREADSHEET_NAME = "Birthday Video Names"
+DEFAULT_WORKSHEET_NAME = "Puzzels"
 
 
 def get_sheets_client():
@@ -33,9 +35,20 @@ def get_questions(worksheet_name=None):
     """Read and validate question rows from the configured Google spreadsheet."""
     try:
         sheets_config = st.secrets["sheets"]
-        spreadsheet_id = sheets_config["spreadsheet_id"]
-        worksheet_name = worksheet_name or sheets_config.get("questions_worksheet", "Questions")
-        worksheet = get_sheets_client().open_by_key(spreadsheet_id).worksheet(worksheet_name)
+        spreadsheet_id = str(sheets_config.get("spreadsheet_id", "")).strip()
+        spreadsheet_name = str(
+            sheets_config.get("spreadsheet_name", DEFAULT_SPREADSHEET_NAME)
+        ).strip()
+        worksheet_name = worksheet_name or sheets_config.get(
+            "questions_worksheet", DEFAULT_WORKSHEET_NAME
+        )
+        client = get_sheets_client()
+        spreadsheet = (
+            client.open_by_key(spreadsheet_id)
+            if spreadsheet_id
+            else client.open(spreadsheet_name)
+        )
+        worksheet = spreadsheet.worksheet(worksheet_name)
         rows = worksheet.get_all_records()
     except Exception as exc:
         raise RuntimeError(f"Could not read puzzle questions from Google Sheets: {exc}") from exc
