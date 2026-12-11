@@ -1,5 +1,6 @@
 import os
 import random
+import re
 from datetime import datetime
 
 import streamlit as st
@@ -10,6 +11,31 @@ from services.sheets_service import get_questions
 from services.youtube_service import upload_video
 
 os.makedirs("generated", exist_ok=True)
+
+
+def _youtube_error_message(error: Exception) -> str:
+    details = str(error)
+    if "accessNotConfigured" in details or "has not been used in project" in details:
+        project = re.search(r"project[ =]+(\d+)", details)
+        project_id = project.group(1) if project else ""
+        console_url = "https://console.developers.google.com/apis/api/youtube.googleapis.com/overview"
+        if project_id:
+            console_url += f"?project={project_id}"
+        return (
+            "The video was rendered, but YouTube Data API v3 is not enabled for the Google Cloud project "
+            "used by your OAuth client. Enable YouTube Data API v3 in that project, wait a few minutes, "
+            f"then retry the upload: {console_url}"
+        )
+    return f"YouTube upload failed: {details}"
+
+
+def _notify_upload(youtube_url: str, video_title: str, notify_email: str) -> None:
+    try:
+        send_email_notification(notify_email, youtube_url, video_title)
+        st.success("Email notification sent to the configured admin and user address (if provided).")
+    except Exception as exc:
+        st.warning(f"Video uploaded, but email notification could not be sent: {exc}")
+
 
 st.set_page_config(page_title="Kids Puzzle Video Generator", page_icon="🧩", layout="centered")
 st.markdown("""
@@ -72,8 +98,17 @@ if questions:
                 st.write("Drawing colorful question and answer slides from your assets folder...")
                 video_path, _ = create_puzzle_video(chosen, output_path=video_path)
                 status.update(label="Video rendered", state="complete")
-            youtube_url = None
-            if upload_enabled:
+            st.session_state.puzzle_result = {
+                "video_path": video_path,
+                "youtube_url": None,
+                "title": video_title,
+            }
+            st.success("Puzzle video is ready!")
+        except Exception as exc:
+            st.error(f"Video rendering failed: {exc}")
+
+        if st.session_state.puzzle_result and upload_enabled:
+            try:
                 with st.status("Uploading to YouTube...", expanded=True) as status:
                     youtube_url = upload_video(
                         video_path,
@@ -81,15 +116,10 @@ if questions:
                         "A fun, family-friendly quiz for preschool learners. Ten simple questions with three choices and time to think.\n\n#KidsQuiz #PreschoolLearning #KidsPuzzles",
                     )
                     status.update(label="Video uploaded", state="complete")
-                try:
-                    send_email_notification(notify_email, youtube_url, video_title)
-                    st.success("Email notification sent to the configured admin and user address (if provided).")
-                except Exception as exc:
-                    st.warning(f"Video uploaded, but email notification could not be sent: {exc}")
-            st.session_state.puzzle_result = {"video_path": video_path, "youtube_url": youtube_url, "title": video_title}
-            st.success("Puzzle video is ready!")
-        except Exception as exc:
-            st.error(f"Video workflow failed: {exc}")
+                st.session_state.puzzle_result["youtube_url"] = youtube_url
+                _notify_upload(youtube_url, video_title, notify_email)
+            except Exception as exc:
+                st.error(_youtube_error_message(exc))
 
     st.subheader("Loaded questions")
     st.dataframe(eligible[:25], use_container_width=True, hide_index=True)
@@ -102,5 +132,19 @@ if result:
         st.video(result["video_path"])
         with open(result["video_path"], "rb") as video_file:
             st.download_button("⬇️ Download MP4", video_file, file_name=os.path.basename(result["video_path"]), mime="video/mp4")
+
+        if not result.get("youtube_url"):
+            if st.button("🔄 Retry YouTube upload", key="retry_youtube_upload"):
+                try:
+                    youtube_url = upload_video(
+                        result["video_path"],
+                        result["title"],
+                        "A fun, family-friendly quiz for preschool learners. Ten simple questions with three choices and time to think.\n\n#KidsQuiz #PreschoolLearning #KidsPuzzles",
+                    )
+                    result["youtube_url"] = youtube_url
+                    _notify_upload(youtube_url, result["title"], notify_email)
+                    st.rerun()
+                except Exception as exc:
+                    st.error(_youtube_error_message(exc))
     if result.get("youtube_url"):
         st.markdown(f"[▶ Watch on YouTube]({result['youtube_url']})")
