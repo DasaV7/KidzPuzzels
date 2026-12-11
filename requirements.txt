@@ -1,5 +1,6 @@
 streamlit==1.49.1
 moviepy==1.0.3
+numpy>=1.19
 Pillow>=9.0.0
 gspread>=6.0.0
 google-auth>=2.0.0
