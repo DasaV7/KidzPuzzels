@@ -17,7 +17,6 @@ CARD_COLORS = ["#FFE0E6", "#DDF4FF", "#E4FFD9"]
 CARD_OUTLINES = ["#FF6B6B", "#4D96FF", "#6BCB77"]
 INK = "#263238"
 FONT_CACHE = {}
-FONT_COMMIT = "9ef86f859c598a3e6012e5e8268f85c0ca8ecbcd"
 
 
 def _font(size: int, bold: bool = True):
@@ -45,10 +44,7 @@ def _font(size: int, bold: bool = True):
     font_path = font_dir / font_name
     if not font_path.is_file():
         font_dir.mkdir(parents=True, exist_ok=True)
-        font_url = (
-            "https://raw.githubusercontent.com/DasaV7/HBD_Songs/"
-            f"{FONT_COMMIT}/assets/fonts/{font_name}"
-        )
+        font_url = f"https://raw.githubusercontent.com/DasaV7/HBD_Songs/main/assets/fonts/{font_name}"
         try:
             with urllib.request.urlopen(font_url, timeout=15) as response:
                 font_bytes = response.read()
