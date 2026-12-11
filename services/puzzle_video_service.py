@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from typing import Dict, Iterable, List, Tuple
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from moviepy.editor import ImageClip, VideoClip, concatenate_videoclips
 
@@ -46,7 +47,6 @@ def _background(index: int, backgrounds: List[str]) -> Image.Image:
                 return _fit_cover(source)
         except (OSError, ValueError) as exc:
             raise RuntimeError(f"Could not load background image '{image_path}': {exc}") from exc
-    # Pastel fallback keeps the generator usable before custom art is added.
     top = (random.randint(220, 245), random.randint(225, 245), 255)
     bottom = (255, random.randint(235, 250), random.randint(220, 245))
     image = Image.new("RGB", (WIDTH, HEIGHT))
@@ -148,7 +148,7 @@ def _countdown_clip(image_path: str, duration: float):
         if progress_width:
             draw.rounded_rectangle((bar_left, bar_top, bar_left + progress_width, bar_top + bar_height),
                                    radius=7, fill="#7E57C2")
-        return frame
+        return np.array(frame)
 
     return VideoClip(make_frame=make_frame, duration=duration).set_fps(FPS).fadein(0.45).fadeout(0.35)
 
