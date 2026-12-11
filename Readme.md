@@ -47,6 +47,10 @@ After loading questions, use the prominent **Create 10-question video** button a
 
 JPG/JPEG/PNG backgrounds can be placed directly in `assets/` or in `assets/backgrounds/`; both locations are searched by the video service. Backgrounds are resized to cover the 1280x720 frame. If none are available, the app uses generated pastel backgrounds. Optional fonts are read from `assets/fonts/`.
 
+## YouTube API setup
+
+YouTube Data API v3 must be enabled in the same Google Cloud project that owns the OAuth client ID and secret configured above. In Google Cloud Console, open **APIs & Services → Library**, search for **YouTube Data API v3**, and enable it. If an upload reports `accessNotConfigured`, verify the project matches the OAuth client and wait a few minutes after enabling the API before retrying. The rendered MP4 remains available to download, and the app provides a **Retry YouTube upload** action so you do not need to render the video again.
+
 ## Deployment notes
 
 Configure the Google Sheets service account, YouTube OAuth refresh token, and SMTP app password as Streamlit secrets; do not commit credentials. Test with YouTube upload disabled first. Google/YouTube account upload limits still apply.
