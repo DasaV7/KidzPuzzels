@@ -93,6 +93,7 @@ if questions:
         chosen = random.sample(eligible, 10)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         video_path = f"generated/{safe_video_filename(video_title)}_{timestamp}.mp4"
+        render_succeeded = False
         try:
             with st.status("Creating your puzzle episode...", expanded=True) as status:
                 st.write("Drawing colorful question and answer slides from your assets folder...")
@@ -103,11 +104,12 @@ if questions:
                 "youtube_url": None,
                 "title": video_title,
             }
+            render_succeeded = True
             st.success("Puzzle video is ready!")
         except Exception as exc:
             st.error(f"Video rendering failed: {exc}")
 
-        if st.session_state.puzzle_result and upload_enabled:
+        if render_succeeded and upload_enabled:
             try:
                 with st.status("Uploading to YouTube...", expanded=True) as status:
                     youtube_url = upload_video(
