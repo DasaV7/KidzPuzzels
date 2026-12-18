@@ -40,7 +40,6 @@ def _font(size: int, bold: bool = True):
             except OSError:
                 continue
 
-    # Poppins is also used by HBD_Songs; cache it locally when the host has no system font.
     font_dir = Path("generated/fonts")
     font_path = font_dir / font_name
     if not font_path.is_file():
@@ -322,7 +321,8 @@ def create_puzzle_video(questions: Iterable[Dict[str, str]], output_path: str = 
             used_images.extend([os.path.basename(question_path), os.path.basename(answer_path)])
 
         outro_path = "generated/slides/outro.png"
-        _create_title_slide("Fantastic job!", "Keep learning, keep smiling!", _background(11, background_paths), outro_path)
+        _create_title_slide("Fantastic job, puzzle pros!", "Like  |  Share  |  Subscribe to Kidz_Puzzels!",
+                            _background(11, background_paths), outro_path)
         clips.append(ImageClip(outro_path).set_duration(outro_seconds).fadein(0.45))
         used_images.append(os.path.basename(outro_path))
 
