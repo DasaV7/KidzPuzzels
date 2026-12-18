@@ -163,13 +163,11 @@ if result:
                     result["youtube_url"] = youtube_url
                     _add_uploaded_video_to_playlist(result)
                     _notify_upload(youtube_url, result["title"], notify_email)
-                    st.rerun()
                 except Exception as exc:
                     st.error(_youtube_error_message(exc))
         elif not result.get("playlist_url"):
             if st.button("🔄 Retry adding video to playlist", key="retry_playlist_insert"):
                 _add_uploaded_video_to_playlist(result)
-                st.rerun()
     if result.get("youtube_url"):
         st.markdown(f"[▶ Watch on YouTube]({result['youtube_url']})")
     if result.get("playlist_url"):
