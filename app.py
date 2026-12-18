@@ -5,6 +5,7 @@ from datetime import datetime
 
 import streamlit as st
 
+from services.audio_service import add_puzzle_audio
 from services.notification_service import send_email_notification
 from services.puzzle_video_service import create_puzzle_video, safe_video_filename
 from services.sheets_service import get_questions
@@ -47,7 +48,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 st.markdown('<div class="main-title">🧩 Kids Puzzle Video Generator</div>', unsafe_allow_html=True)
 st.markdown('<div class="sub-title">A cheerful 10-question quiz for little learners</div>', unsafe_allow_html=True)
-st.info("Load your questions, then create a video with 10 puzzles, three choices, a 10-second countdown, and animated answer reveals. Background JPG/PNG images are read from assets/ or assets/backgrounds/.")
+st.info("Load your questions, then create a video with 10 puzzles, three choices, a 10-second countdown, animated answer reveals, and original synthesized music and sound effects. Background JPG/PNG images are read from assets/ or assets/backgrounds/.")
 
 with st.sidebar:
     st.header("Episode settings")
@@ -98,7 +99,9 @@ if questions:
             with st.status("Creating your puzzle episode...", expanded=True) as status:
                 st.write("Drawing colorful question and answer slides from your assets folder...")
                 video_path, _ = create_puzzle_video(chosen, output_path=video_path)
-                status.update(label="Video rendered", state="complete")
+                status.update(label="Adding original music and sound effects...", state="running")
+                add_puzzle_audio(video_path, chosen)
+                status.update(label="Video rendered with audio", state="complete")
             st.session_state.puzzle_result = {
                 "video_path": video_path,
                 "youtube_url": None,
