@@ -41,9 +41,11 @@ ADMIN_EMAIL = "admin@example.com"
 
 YouTube uploads are explicitly marked `selfDeclaredMadeForKids = true`; confirm the channel's audience and other upload settings before publishing.
 
-## Video format and assets
+## Video format, audio, and assets
 
 After loading questions, use the prominent **Create 10-question video** button above the question table. Each episode has an intro/outro and ten colorful question slides with large Poppins lettering, a 10-second countdown with a moving star, and three compact, centered answer cards. The three choices use different pink, blue, and lavender colors; only the correct card turns green on reveal, with a vector checkmark and animated sparkles. The MP4 is H.264, 1280x720, 24 fps. Each episode requires at least 10 questions in the selected category (or ten across all categories).
+
+Generated audio is synthesized by this app from basic waveforms: a short original intro/outro melody, question-appears chimes, countdown ticks, transition swishes, and answer-reveal chimes. No third-party recordings, loops, or music files are bundled or used. Because the sounds are generated in-app rather than copied from a music library, there are no external audio-track license restrictions for commercial YouTube use. This is not a legal warranty; review YouTube's current policies and applicable law for your use case.
 
 JPG/JPEG/PNG backgrounds can be placed directly in `assets/` or in `assets/backgrounds/`; both locations are searched by the video service. Backgrounds are resized to cover the 1280x720 frame. If none are available, the app uses generated colorful backgrounds. Put `Poppins-Bold.ttf` and `Poppins-SemiBold.ttf` in `assets/fonts/` for offline font use. When they're not present and no suitable system font is installed, the renderer downloads and caches those two fonts from the public HBD_Songs repository under `generated/fonts/`; it fails with a clear error rather than rendering with tiny default lettering if the font cannot be loaded.
 
