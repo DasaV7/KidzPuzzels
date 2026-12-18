@@ -1,14 +1,21 @@
+from urllib.parse import parse_qs, urlparse
+
 import streamlit as st
-from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube",
+]
+PLAYLIST_TITLE = "Kidz_Puzzels - Puzzle Videos"
+PLAYLIST_DESCRIPTION = "Fun, family-friendly puzzle videos from the Kidz_Puzzels channel."
 
 
 def get_youtube_service():
-    """Use the channel's existing refresh-token credentials, as in HBD_Songs."""
+    """Use the channel's refresh-token credentials for uploads and playlist management."""
     try:
         creds = Credentials(
             token=None,
@@ -49,3 +56,78 @@ def upload_video(video_path: str, title: str, description: str = "") -> str:
         return f"https://www.youtube.com/watch?v={response['id']}"
     except Exception as exc:
         raise RuntimeError(f"YouTube upload failed: {exc}") from exc
+
+
+def _get_or_create_puzzle_playlist(youtube) -> str:
+    page_token = None
+    while True:
+        response = youtube.playlists().list(
+            part="snippet,status",
+            mine=True,
+            maxResults=50,
+            pageToken=page_token,
+        ).execute()
+        for playlist in response.get("items", []):
+            if playlist.get("snippet", {}).get("title") == PLAYLIST_TITLE:
+                playlist_id = playlist["id"]
+                if playlist.get("status", {}).get("privacyStatus") != "public":
+                    youtube.playlists().update(
+                        part="status",
+                        body={"id": playlist_id, "status": {"privacyStatus": "public"}},
+                    ).execute()
+                return playlist_id
+        page_token = response.get("nextPageToken")
+        if not page_token:
+            break
+
+    response = youtube.playlists().insert(
+        part="snippet,status",
+        body={
+            "snippet": {
+                "title": PLAYLIST_TITLE,
+                "description": PLAYLIST_DESCRIPTION,
+            },
+            "status": {"privacyStatus": "public"},
+        },
+    ).execute()
+    return response["id"]
+
+
+def _playlist_contains_video(youtube, playlist_id: str, video_id: str) -> bool:
+    page_token = None
+    while True:
+        response = youtube.playlistItems().list(
+            part="contentDetails",
+            playlistId=playlist_id,
+            maxResults=50,
+            pageToken=page_token,
+        ).execute()
+        if any(item.get("contentDetails", {}).get("videoId") == video_id
+               for item in response.get("items", [])):
+            return True
+        page_token = response.get("nextPageToken")
+        if not page_token:
+            return False
+
+
+def add_video_to_puzzle_playlist(video_url: str) -> str:
+    """Ensure the public channel playlist exists and add this upload only once."""
+    video_id = parse_qs(urlparse(video_url).query).get("v", [None])[0]
+    if not video_id:
+        raise ValueError("Could not find a YouTube video ID in the uploaded video URL.")
+    try:
+        youtube = get_youtube_service()
+        playlist_id = _get_or_create_puzzle_playlist(youtube)
+        if not _playlist_contains_video(youtube, playlist_id, video_id):
+            youtube.playlistItems().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "playlistId": playlist_id,
+                        "resourceId": {"kind": "youtube#video", "videoId": video_id},
+                    }
+                },
+            ).execute()
+        return f"https://www.youtube.com/playlist?list={playlist_id}"
+    except Exception as exc:
+        raise RuntimeError(f"Could not add the uploaded video to the {PLAYLIST_TITLE} playlist: {exc}") from exc

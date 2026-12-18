@@ -9,7 +9,7 @@ from services.audio_service import add_puzzle_audio
 from services.notification_service import send_email_notification
 from services.puzzle_video_service import create_puzzle_video, safe_video_filename
 from services.sheets_service import get_questions
-from services.youtube_service import upload_video
+from services.youtube_service import add_video_to_puzzle_playlist, upload_video
 
 os.makedirs("generated", exist_ok=True)
 
@@ -28,6 +28,18 @@ def _youtube_error_message(error: Exception) -> str:
             f"then retry the upload: {console_url}"
         )
     return f"YouTube upload failed: {details}"
+
+
+def _add_uploaded_video_to_playlist(result: dict) -> None:
+    try:
+        result["playlist_url"] = add_video_to_puzzle_playlist(result["youtube_url"])
+        st.success("Video added to the public Kidz_Puzzels - Puzzle Videos playlist.")
+    except Exception as exc:
+        st.warning(
+            "The video uploaded successfully, but the playlist could not be updated. "
+            "Check YouTube playlist permissions and confirm the OAuth refresh token has the YouTube management scope, "
+            f"then retry: {exc}"
+        )
 
 
 def _notify_upload(youtube_url: str, video_title: str, notify_email: str) -> None:
@@ -105,6 +117,7 @@ if questions:
             st.session_state.puzzle_result = {
                 "video_path": video_path,
                 "youtube_url": None,
+                "playlist_url": None,
                 "title": video_title,
             }
             render_succeeded = True
@@ -122,6 +135,7 @@ if questions:
                     )
                     status.update(label="Video uploaded", state="complete")
                 st.session_state.puzzle_result["youtube_url"] = youtube_url
+                _add_uploaded_video_to_playlist(st.session_state.puzzle_result)
                 _notify_upload(youtube_url, video_title, notify_email)
             except Exception as exc:
                 st.error(_youtube_error_message(exc))
@@ -147,9 +161,16 @@ if result:
                         "A fun, family-friendly quiz for preschool learners. Ten simple questions with three choices and time to think.\n\n#KidsQuiz #PreschoolLearning #KidsPuzzles",
                     )
                     result["youtube_url"] = youtube_url
+                    _add_uploaded_video_to_playlist(result)
                     _notify_upload(youtube_url, result["title"], notify_email)
                     st.rerun()
                 except Exception as exc:
                     st.error(_youtube_error_message(exc))
+        elif not result.get("playlist_url"):
+            if st.button("🔄 Retry adding video to playlist", key="retry_playlist_insert"):
+                _add_uploaded_video_to_playlist(result)
+                st.rerun()
     if result.get("youtube_url"):
         st.markdown(f"[▶ Watch on YouTube]({result['youtube_url']})")
+    if result.get("playlist_url"):
+        st.markdown(f"[📚 Open Kidz_Puzzels playlist]({result['playlist_url']})")
