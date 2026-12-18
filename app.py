@@ -9,7 +9,7 @@ from services.audio_service import add_puzzle_audio
 from services.notification_service import send_email_notification
 from services.puzzle_video_service import create_puzzle_video, safe_video_filename
 from services.sheets_service import get_questions
-from services.youtube_service import add_video_to_puzzle_playlist, upload_video
+from services.youtube_service import upload_video
 
 os.makedirs("generated", exist_ok=True)
 
@@ -31,6 +31,16 @@ def _youtube_error_message(error: Exception) -> str:
 
 
 def _add_uploaded_video_to_playlist(result: dict) -> None:
+    try:
+        from services.youtube_service import add_video_to_puzzle_playlist
+    except ImportError as exc:
+        st.warning(
+            "The video uploaded successfully, but this deployment has an outdated YouTube service module. "
+            "Deploy the latest main branch, then reboot the Streamlit app to refresh its modules. "
+            f"Playlist update details: {exc}"
+        )
+        return
+
     try:
         result["playlist_url"] = add_video_to_puzzle_playlist(result["youtube_url"])
         st.success("Video added to the public Kidz_Puzzels - Puzzle Videos playlist.")

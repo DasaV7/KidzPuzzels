@@ -55,6 +55,10 @@ When YouTube upload is enabled, each new puzzle video is automatically added to 
 
 Playlist management requires the YouTube OAuth client to be authorized for both `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube`. Update the OAuth consent flow to request both scopes and replace `YOUTUBE_REFRESH_TOKEN` in Streamlit secrets with a newly authorized refresh token. The existing upload-only token cannot manage playlists. If playlist insertion fails after an upload, the video remains uploaded and the app offers a retry action.
 
+## Troubleshooting Streamlit Cloud imports
+
+If Streamlit reports that `add_video_to_puzzle_playlist` cannot be imported, deploy the latest commit from the `main` branch, then use **Manage app → Reboot app** to refresh cached Python modules. Playlist integration is loaded only after a successful upload, so a stale playlist module no longer prevents the rest of the app from starting.
+
 ## YouTube API setup
 
 YouTube Data API v3 must be enabled in the same Google Cloud project that owns the OAuth client ID and secret configured above. In Google Cloud Console, open **APIs & Services → Library**, search for **YouTube Data API v3**, and enable it. If an upload reports `accessNotConfigured`, verify the project matches the OAuth client and wait a few minutes after enabling the API before retrying. The rendered MP4 remains available to download, and the app provides a **Retry YouTube upload** action so you do not need to render the video again.
