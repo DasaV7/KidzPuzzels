@@ -107,7 +107,10 @@ if questions:
     eligible = questions if category_filter == "All categories" else [q for q in questions if q["Category"] == category_filter]
 
     st.subheader("Create your puzzle video")
-    st.caption(f"{len(eligible)} questions available for this selection. Exactly 10 are used in each video.")
+    st.caption(
+        f"Loaded {len(questions)} questions total. {len(eligible)} are available for this selection; "
+        "each new video randomly selects 10 distinct questions."
+    )
     if len(eligible) < 10:
         st.warning("Add more questions to this category or choose All categories. At least 10 eligible questions are required before video generation is enabled.")
 
@@ -150,8 +153,8 @@ if questions:
             except Exception as exc:
                 st.error(_youtube_error_message(exc))
 
-    st.subheader("Loaded questions")
-    st.dataframe(eligible[:25], use_container_width=True, hide_index=True)
+    st.subheader(f"All {len(eligible)} available questions")
+    st.dataframe(eligible, use_container_width=True, hide_index=True)
 
 result = st.session_state.puzzle_result
 if result:
