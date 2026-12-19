@@ -58,6 +58,50 @@ def upload_video(video_path: str, title: str, description: str = "") -> str:
         raise RuntimeError(f"YouTube upload failed: {exc}") from exc
 
 
+def upload_short(video_path: str, title: str, description: str = "") -> str:
+    """Upload a vertical puzzle Short with the channel's Made for Kids setting."""
+    try:
+        youtube = get_youtube_service()
+        short_title = title[:91]
+        if "#Shorts" not in short_title:
+            short_title = f"{short_title.rstrip()} #Shorts"[:100]
+        body = {
+            "snippet": {
+                "title": short_title,
+                "description": description,
+                "tags": ["Shorts", "kids quiz", "puzzles for kids", "preschool learning", "Kidz_Puzzels"],
+                "categoryId": "27",
+            },
+            "status": {
+                "privacyStatus": "public",
+                "selfDeclaredMadeForKids": True,
+            },
+        }
+        media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True, chunksize=5 * 1024 * 1024)
+        request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+        response = None
+        while response is None:
+            _, response = request.next_chunk()
+        return f"https://www.youtube.com/watch?v={response['id']}"
+    except Exception as exc:
+        raise RuntimeError(f"YouTube Short upload failed: {exc}") from exc
+
+
+def set_video_thumbnail(video_url: str, thumbnail_path: str) -> None:
+    """Set a generated custom thumbnail for an uploaded video or Short."""
+    video_id = parse_qs(urlparse(video_url).query).get("v", [None])[0]
+    if not video_id:
+        raise ValueError("Could not find a YouTube video ID in the uploaded video URL.")
+    try:
+        youtube = get_youtube_service()
+        youtube.thumbnails().set(
+            videoId=video_id,
+            media_body=MediaFileUpload(thumbnail_path, mimetype="image/jpeg"),
+        ).execute()
+    except Exception as exc:
+        raise RuntimeError(f"Could not set the generated YouTube thumbnail: {exc}") from exc
+
+
 def _get_or_create_puzzle_playlist(youtube) -> str:
     page_token = None
     while True:
