@@ -5,7 +5,7 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Dict, Iterable, List, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -13,6 +13,8 @@ from moviepy.editor import ImageClip, VideoClip, concatenate_videoclips
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 24
+SHORT_WIDTH, SHORT_HEIGHT = 720, 1280
+SHORT_THINK_SECONDS, SHORT_REVEAL_SECONDS = 5.0, 3.0
 PALETTE = ["#FF6B6B", "#FFD93D", "#6BCB77", "#4D96FF", "#FF8FAB", "#845EC2"]
 CARD_COLORS = ["#FFE0E6", "#DDF4FF", "#F0E3FF"]
 CARD_OUTLINES = ["#FF6B6B", "#4D96FF", "#845EC2"]
@@ -345,3 +347,175 @@ def create_puzzle_video(questions: Iterable[Dict[str, str]], output_path: str = 
 def safe_video_filename(text: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9_-]+", "_", text.strip()).strip("_")
     return safe or "kids_puzzle_quiz"
+
+
+def _short_slide(question: Dict[str, str], output_path: str, reveal: bool = False,
+                 colors: Optional[Tuple[str, str]] = None) -> str:
+    _validate_question(question, 1)
+    colors = colors or tuple(random.sample(
+        ["#FF6B6B", "#FFD93D", "#6BCB77", "#4D96FF", "#FF8FAB", "#845EC2"], 2
+    ))
+    image = Image.new("RGBA", (SHORT_WIDTH, SHORT_HEIGHT))
+    draw = ImageDraw.Draw(image)
+    top = tuple(int(colors[0].lstrip("#")[index:index + 2], 16) for index in (0, 2, 4))
+    bottom = tuple(int(colors[1].lstrip("#")[index:index + 2], 16) for index in (0, 2, 4))
+    for y in range(SHORT_HEIGHT):
+        ratio = y / max(1, SHORT_HEIGHT - 1)
+        color = tuple(int(top[channel] * (1 - ratio) + bottom[channel] * ratio) for channel in range(3))
+        draw.line((0, y, SHORT_WIDTH, y), fill=(*color, 255))
+
+    for _ in range(24):
+        x, y = random.randint(0, SHORT_WIDTH), random.randint(0, SHORT_HEIGHT)
+        radius = random.randint(8, 24)
+        decoration = random.choice(PALETTE).lstrip("#")
+        fill = tuple(int(decoration[index:index + 2], 16) for index in (0, 2, 4))
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius),
+                     fill=fill)
+    draw.rounded_rectangle((24, 28, SHORT_WIDTH - 24, SHORT_HEIGHT - 28), radius=42,
+                           fill=(255, 253, 248, 255), outline=(255, 255, 255, 255), width=6)
+    for x, y, color in ((54, 220, colors[0]), (666, 420, colors[1]),
+                        (54, 1018, colors[1]), (666, 980, colors[0])):
+        draw.ellipse((x - 11, y - 11, x + 11, y + 11), fill=color)
+
+    draw.rounded_rectangle((92, 68, 628, 142), radius=34, fill="#845EC2", outline="white", width=4)
+    title = "CAN YOU GUESS?" if not reveal else "ANSWER REVEALED!"
+    title_font = _font(34)
+    title_box = draw.textbbox((0, 0), title, font=title_font)
+    draw.text(((SHORT_WIDTH - (title_box[2] - title_box[0])) // 2, 82), title,
+              font=title_font, fill="white", stroke_width=1, stroke_fill="#4E347D")
+
+    category = question.get("Category", "Fun Puzzle").strip() or "Fun Puzzle"
+    category_font = _font(28)
+    category_box = draw.textbbox((0, 0), category, font=category_font)
+    category_width = min(600, category_box[2] - category_box[0] + 52)
+    draw.rounded_rectangle(((SHORT_WIDTH - category_width) // 2, 166,
+                            (SHORT_WIDTH + category_width) // 2, 220),
+                           radius=24, fill="#FFE66D", outline="#FF9F1C", width=3)
+    draw.text(((SHORT_WIDTH - (category_box[2] - category_box[0])) // 2, 176),
+              category, font=category_font, fill="#30205D")
+
+    prompt = question["Question"].strip()
+    prompt_font = _font(50)
+    prompt_lines = _wrap_text(draw, prompt, prompt_font, 570)
+    while len(prompt_lines) > 3 and prompt_font.size > 34:
+        prompt_font = _font(prompt_font.size - 2)
+        prompt_lines = _wrap_text(draw, prompt, prompt_font, 570)
+    prompt_lines = prompt_lines[:3]
+    line_height = prompt_font.size + 10
+    for index, line in enumerate(prompt_lines):
+        box = draw.textbbox((0, 0), line, font=prompt_font, stroke_width=1)
+        draw.text(((SHORT_WIDTH - (box[2] - box[0])) // 2, 250 + index * line_height),
+                  line, font=prompt_font, fill="#30205D", stroke_width=1, stroke_fill="white")
+
+    options = [question["OptionA"].strip(), question["OptionB"].strip(), question["OptionC"].strip()]
+    card_top, card_height, card_gap = 525, 140, 22
+    for index, option in enumerate(options):
+        y = card_top + index * (card_height + card_gap)
+        correct = reveal and option.casefold() == question["Correct"].strip().casefold()
+        fill = "#8BE9A4" if correct else CARD_COLORS[index]
+        outline = "#168A45" if correct else CARD_OUTLINES[index]
+        text_color = "#104D2B" if correct else INK
+        draw.rounded_rectangle((66, y, 654, y + card_height), radius=34,
+                               fill=fill, outline=outline, width=6 if correct else 4)
+        letter = chr(ord("A") + index)
+        draw.ellipse((86, y + 34, 158, y + 106), fill=outline, outline="white", width=3)
+        letter_font = _font(34)
+        letter_box = draw.textbbox((0, 0), letter, font=letter_font)
+        draw.text((122 - (letter_box[2] - letter_box[0]) // 2, y + 49), letter,
+                  font=letter_font, fill="white")
+
+        option_font = _font(40 if len(option) <= 16 else 34)
+        option_lines = _wrap_text(draw, option, option_font, 430)
+        while len(option_lines) > 2 and option_font.size > 26:
+            option_font = _font(option_font.size - 2)
+            option_lines = _wrap_text(draw, option, option_font, 430)
+        line_height = option_font.size + 6
+        start_y = y + (card_height - len(option_lines) * line_height) // 2
+        for line_index, line in enumerate(option_lines[:2]):
+            draw.text((178, start_y + line_index * line_height), line,
+                      font=option_font, fill=text_color)
+        if correct:
+            check_x, check_y = 600, y + card_height // 2
+            draw.ellipse((check_x - 27, check_y - 27, check_x + 27, check_y + 27),
+                         fill="#168A45", outline="white", width=3)
+            draw.line([(check_x - 13, check_y), (check_x - 4, check_y + 10),
+                       (check_x + 15, check_y - 12)], fill="white", width=7, joint="curve")
+
+    footer = f"It's {question['Correct']}!" if reveal else "Pick your answer!"
+    footer_font = _font(30)
+    while draw.textbbox((0, 0), footer, font=footer_font)[2] > 590 and footer_font.size > 22:
+        footer_font = _font(footer_font.size - 2)
+    footer_box = draw.textbbox((0, 0), footer, font=footer_font)
+    draw.rounded_rectangle((78, 1054, 642, 1138), radius=36,
+                           fill="#FF8FAB" if reveal else "#E9D8FF",
+                           outline="#E84372" if reveal else "#845EC2", width=3)
+    draw.text(((SHORT_WIDTH - (footer_box[2] - footer_box[0])) // 2, 1076),
+              footer, font=footer_font, fill="#4A1230" if reveal else "#30205D")
+    brand = "Kidz_Puzzels"
+    brand_font = _font(26)
+    brand_box = draw.textbbox((0, 0), brand, font=brand_font)
+    draw.text(((SHORT_WIDTH - (brand_box[2] - brand_box[0])) // 2, 1170),
+              brand, font=brand_font, fill="#5B3A91")
+    image.convert("RGB").save(output_path, quality=95)
+    return output_path
+
+
+def create_puzzle_short(question: Dict[str, str], output_path: str,
+                        thumbnail_path: str) -> Tuple[str, str]:
+    """Render one colorful, vertical puzzle Short and its matching custom thumbnail."""
+    _validate_question(question, 1)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(thumbnail_path) or ".", exist_ok=True)
+    question_image = f"{output_path}.question.jpg"
+    answer_image = f"{output_path}.answer.jpg"
+    question_clip = None
+    answer_clip = None
+    final_video = None
+    base = None
+    try:
+        colors = tuple(random.sample(
+            ["#FF6B6B", "#FFD93D", "#6BCB77", "#4D96FF", "#FF8FAB", "#845EC2"], 2
+        ))
+        _short_slide(question, question_image, colors=colors)
+        _short_slide(question, answer_image, reveal=True, colors=colors)
+        with Image.open(question_image) as thumbnail:
+            thumbnail.convert("RGB").save(thumbnail_path, quality=95)
+
+        base = Image.open(question_image).convert("RGB")
+
+        def make_frame(t):
+            frame = base.copy()
+            draw = ImageDraw.Draw(frame)
+            remaining = max(1, int(SHORT_THINK_SECONDS - t))
+            countdown = f"Think fast! {remaining}"
+            count_font = _font(30)
+            count_box = draw.textbbox((0, 0), countdown, font=count_font)
+            draw.rounded_rectangle((78, 1054, 642, 1138), radius=36,
+                                   fill="#845EC2", outline="white", width=4)
+            draw.text((360 - (count_box[2] - count_box[0]) // 2, 1076),
+                      countdown, font=count_font, fill="white")
+            return np.array(frame)
+
+        question_clip = VideoClip(make_frame=make_frame, duration=SHORT_THINK_SECONDS).set_fps(FPS)
+        answer_clip = ImageClip(answer_image).set_duration(SHORT_REVEAL_SECONDS).fadein(0.2)
+        final_video = concatenate_videoclips([question_clip, answer_clip], method="compose")
+        final_video.write_videofile(
+            output_path,
+            fps=FPS,
+            codec="libx264",
+            audio=False,
+            preset="medium",
+            threads=2,
+            logger=None,
+            ffmpeg_params=["-pix_fmt", "yuv420p"],
+        )
+        return output_path, thumbnail_path
+    finally:
+        for clip in (final_video, question_clip, answer_clip):
+            if clip is not None:
+                clip.close()
+        if base is not None:
+            base.close()
+        for image_path in (question_image, answer_image):
+            if os.path.exists(image_path):
+                os.remove(image_path)

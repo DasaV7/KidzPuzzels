@@ -45,13 +45,15 @@ YouTube uploads are explicitly marked `selfDeclaredMadeForKids = true`; confirm 
 
 After loading questions, use the prominent **Create 10-question video** button above the question table. Episodes include ten colorful slides, a moving countdown star, three centered answer cards, a vector checkmark, and animated answer sparkles. The final card asks viewers to like, share, and subscribe to **Kidz_Puzzels**. The MP4 is H.264, 1280x720, 24 fps.
 
+Each episode also generates an approximately 8-second vertical (720x1280) Short from one randomly selected question in that episode, with a five-second countdown, answer reveal, original synthesized sound, and a unique colorful question thumbnail. When YouTube upload is enabled, the app uploads both the full episode and the Short as Made for Kids and adds them to the public puzzle playlist. The Short links back to its full episode in the description. If YouTube does not accept a custom Short thumbnail, the video still starts with the same generated artwork; the app displays a warning and offers a thumbnail retry.
+
 The soundtrack is generated in-app from synthesized tones and noise; it uses no third-party music recordings or samples. It includes intro/outro melodies, a gentle plucked melody during each thinking period, bright question chimes, increasingly frequent countdown beeps, transition swishes, and synthetic applause with the correct-answer reveal. These original generated sounds avoid external music-library license dependencies, but are not a legal warranty; review YouTube's current policies and applicable laws for your use case.
 
 JPG/JPEG/PNG backgrounds can be placed directly in `assets/` or in `assets/backgrounds/`; both locations are searched by the video service. Backgrounds are resized to cover the 1280x720 frame. If none are available, the app uses generated colorful backgrounds. Put `Poppins-Bold.ttf` and `Poppins-SemiBold.ttf` in `assets/fonts/` for offline font use. When they're not present and no suitable system font is installed, the renderer downloads and caches those two fonts from the public HBD_Songs repository under `generated/fonts/`; it fails with a clear error rather than rendering with tiny default lettering if the font cannot be loaded.
 
 ## YouTube playlist
 
-When YouTube upload is enabled, each new puzzle video is automatically added to the public **Kidz_Puzzels - Puzzle Videos** playlist. The app creates the playlist on first use and avoids adding the same video twice. Existing channel videos are not imported.
+When YouTube upload is enabled, each new full puzzle video and its Short are automatically added to the public **Kidz_Puzzels - Puzzle Videos** playlist. The app creates the playlist on first use and avoids adding the same video twice. Existing channel videos are not imported.
 
 Playlist management requires the YouTube OAuth client to be authorized for both `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube`. Update the OAuth consent flow to request both scopes and replace `YOUTUBE_REFRESH_TOKEN` in Streamlit secrets with a newly authorized refresh token. The existing upload-only token cannot manage playlists. If playlist insertion fails after an upload, the video remains uploaded and the app offers a retry action.
 
