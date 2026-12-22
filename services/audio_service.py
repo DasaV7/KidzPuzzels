@@ -1,168 +1,98 @@
-import math
 import os
-from typing import Dict, Iterable, List, Tuple
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Tuple
 
-import numpy as np
-from moviepy.audio.AudioClip import AudioArrayClip
-from moviepy.editor import VideoFileClip
+from moviepy.audio.AudioClip import CompositeAudioClip
+from moviepy.editor import AudioFileClip, VideoFileClip
 
-SAMPLE_RATE = 22050
-CHANNELS = 2
-
-
-def _tone(frequency: float, duration: float, volume: float = 0.12) -> np.ndarray:
-    sample_count = max(1, int(SAMPLE_RATE * duration))
-    times = np.arange(sample_count, dtype=np.float32) / SAMPLE_RATE
-    phase = 2 * math.pi * frequency * times
-    wave = np.sin(phase) + 0.22 * np.sin(phase * 2.01) + 0.08 * np.sin(phase * 3.02)
-    attack = np.minimum(1.0, times / 0.012)
-    release = np.minimum(1.0, np.maximum(0.0, (duration - times) / 0.045))
-    envelope = np.exp(-times * 2.3) * attack * release
-    mono = (wave * envelope * volume).astype(np.float32)
-    return np.column_stack((mono, mono))
+SOUND_DIR = Path("assets/sounds/processed")
+MUSIC_BED = SOUND_DIR / "game_show_music_bed_5min.mp3"
+INTRO_CUE = SOUND_DIR / "game_show_intro.mp3"
+OUTRO_CUE = SOUND_DIR / "game_show_outro.mp3"
+BONUS_CUE = SOUND_DIR / "game_show_bonus_sting.mp3"
+COUNTDOWN_CUE = SOUND_DIR / "tick_tock_countdown.mp3"
+REVEAL_CUE = SOUND_DIR / "magic_chime_reveal.mp3"
+MUSIC_BED_VOLUME = 0.30
 
 
-def _phrase(duration: float, notes: List[Tuple[float, float]], volume: float = 0.12) -> np.ndarray:
-    sample_count = max(1, int(SAMPLE_RATE * duration))
-    phrase = np.zeros((sample_count, CHANNELS), dtype=np.float32)
-    cursor = 0.0
-    note_index = 0
-    while cursor < duration:
-        frequency, note_duration = notes[note_index % len(notes)]
-        note_duration = min(note_duration, duration - cursor)
-        sound = _tone(frequency, note_duration, volume)
-        start = int(cursor * SAMPLE_RATE)
-        end = min(sample_count, start + len(sound))
-        phrase[start:end] += sound[:end - start]
-        cursor += note_duration
-        note_index += 1
-    return phrase
+def _add_cue(
+    path: Path,
+    start: float,
+    video_duration: float,
+    volume: float,
+    sources: List[AudioFileClip],
+    clips: List,
+    max_duration: Optional[float] = None,
+    source_offset: float = 0.0,
+    fade_in: float = 0.08,
+    fade_out: float = 0.3,
+) -> None:
+    if start < 0 or start >= video_duration:
+        return
+    if not path.is_file():
+        raise FileNotFoundError(f"Required audio cue is missing: {path}")
+
+    source = AudioFileClip(str(path))
+    sources.append(source)
+    available = min(source.duration - source_offset, video_duration - start)
+    if max_duration is not None:
+        available = min(available, max_duration)
+    if available <= 0:
+        return
+
+    cue = source.subclip(source_offset, source_offset + available).volumex(volume)
+    cue = cue.audio_fadein(min(fade_in, available / 3))
+    cue = cue.audio_fadeout(min(fade_out, available / 2))
+    clips.append(cue.set_start(start))
 
 
-def _chime(notes: Tuple[float, ...], note_duration: float = 0.16, volume: float = 0.17) -> np.ndarray:
-    duration = note_duration * len(notes)
-    sound = np.zeros((int(SAMPLE_RATE * duration), CHANNELS), dtype=np.float32)
-    for index, frequency in enumerate(notes):
-        tone = _tone(frequency, note_duration * 1.5, volume)
-        start = int(index * note_duration * SAMPLE_RATE)
-        end = min(len(sound), start + len(tone))
-        sound[start:end] += tone[:end - start]
-    return sound
+def _add_music_bed(
+    start: float,
+    end: float,
+    sources: List[AudioFileClip],
+    clips: List,
+    volume: float = MUSIC_BED_VOLUME,
+) -> None:
+    if end <= start:
+        return
+    if not MUSIC_BED.is_file():
+        raise FileNotFoundError(f"Required background music is missing: {MUSIC_BED}")
+
+    source = AudioFileClip(str(MUSIC_BED))
+    sources.append(source)
+    duration = end - start
+    if duration > source.duration:
+        raise ValueError(
+            f"The prepared game-show music bed is {source.duration / 60:.0f} minutes long; "
+            f"this video needs {duration / 60:.1f} minutes of background music."
+        )
+
+    # Skip the opening phrase so the intro cue is not immediately repeated.
+    source_start = min(8.0, max(0.0, source.duration - duration))
+    bed = source.subclip(source_start, source_start + duration).volumex(volume)
+    if duration > 4:
+        bed = bed.audio_fadein(1.2).audio_fadeout(min(3.0, duration / 3))
+    clips.append(bed.set_start(start))
 
 
-def _clap(duration: float = 1.05, volume: float = 0.13) -> np.ndarray:
-    """Create a short, synthetic applause flourish without sampled recordings."""
-    count = int(SAMPLE_RATE * duration)
-    applause = np.zeros((count, CHANNELS), dtype=np.float32)
-    rng = np.random.default_rng(42)
-    for index, offset in enumerate((0.0, 0.12, 0.27, 0.43, 0.61, 0.78)):
-        burst_duration = 0.13 + (index % 2) * 0.025
-        burst_count = int(SAMPLE_RATE * burst_duration)
-        noise = rng.normal(0.0, 1.0, burst_count).astype(np.float32)
-        previous = np.concatenate(([0.0], noise[:-1]))
-        crisp_noise = noise - 0.82 * previous
-        times = np.arange(burst_count, dtype=np.float32) / SAMPLE_RATE
-        envelope = np.exp(-times * 25.0) * np.minimum(1.0, times / 0.002)
-        burst = (crisp_noise * envelope * volume).astype(np.float32)
-        start = int(offset * SAMPLE_RATE)
-        end = min(count, start + burst_count)
-        if end > start:
-            applause[start:end, 0] += burst[:end - start] * (0.85 if index % 2 else 1.0)
-            applause[start:end, 1] += burst[:end - start] * (1.0 if index % 2 else 0.85)
-    return applause
-
-
-def _transition_swish(duration: float = 0.32, volume: float = 0.11) -> np.ndarray:
-    count = int(SAMPLE_RATE * duration)
-    times = np.arange(count, dtype=np.float32) / SAMPLE_RATE
-    progress = times / duration
-    rng = np.random.default_rng(20261218)
-    noise = rng.normal(0.0, 1.0, count).astype(np.float32)
-    sweep = np.sin(2 * math.pi * (180 * times + 520 * times * progress))
-    envelope = np.sin(np.pi * progress) ** 2
-    mono = (noise * 0.25 + sweep * 0.75) * envelope * volume
-    return np.column_stack((mono, mono)).astype(np.float32)
-
-
-def _mix_event(track: np.ndarray, start_seconds: float, sound: np.ndarray) -> None:
-    start = max(0, int(start_seconds * SAMPLE_RATE))
-    end = min(len(track), start + len(sound))
-    if end > start:
-        track[start:end] += sound[:end - start]
-
-
-def _create_soundtrack(question_count: int, total_duration: float, intro_seconds: float,
-                        outro_seconds: float, answer_seconds: float) -> np.ndarray:
-    track = np.zeros((int(math.ceil(total_duration * SAMPLE_RATE)), CHANNELS), dtype=np.float32)
-    intro_notes = [(523.25, 0.28), (659.25, 0.28), (783.99, 0.38), (659.25, 0.28),
-                   (698.46, 0.28), (783.99, 0.28), (1046.5, 0.52), (783.99, 0.32)]
-    outro_notes = [(659.25, 0.28), (783.99, 0.28), (1046.5, 0.38), (783.99, 0.28),
-                   (880.0, 0.28), (1046.5, 0.28), (1318.51, 0.58), (1046.5, 0.38)]
-    _mix_event(track, 0, _phrase(intro_seconds, intro_notes, volume=0.12))
-
-    question_block = 10.0 + answer_seconds
-    question_chime = _chime((659.25, 783.99, 987.77), note_duration=0.12, volume=0.15)
-    tick = _chime((783.99, 1046.5), note_duration=0.045, volume=0.13)
-    final_tick = _chime((880.0, 1174.66), note_duration=0.06, volume=0.16)
-    reveal_chime = _chime((659.25, 783.99, 1046.5, 1318.51), note_duration=0.14, volume=0.18)
-    applause = _clap()
-    swish = _transition_swish()
-    waiting_notes = (523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46)
-
-    for question_index in range(question_count):
-        question_start = intro_seconds + question_index * question_block
-        if question_index:
-            _mix_event(track, question_start, swish)
-            _mix_event(track, question_start + 0.16, question_chime)
-        else:
-            _mix_event(track, question_start + 0.08, question_chime)
-
-        # A gentle, playful plucked melody keeps the ten-second thinking period from feeling empty.
-        for note_index, note_time in enumerate(np.arange(0.35, 9.5, 0.5)):
-            note_position = int(note_time / 0.5) % len(waiting_notes)
-            _mix_event(track, question_start + float(note_time),
-                       _tone(waiting_notes[note_position], 0.34, volume=0.035))
-
-        for second in range(1, 8):
-            _mix_event(track, question_start + second, tick)
-        for beep_time in (8.0, 8.5, 9.0, 9.5):
-            _mix_event(track, question_start + beep_time, final_tick)
-        _mix_event(track, question_start + 10.0, reveal_chime)
-        _mix_event(track, question_start + 10.12, applause)
-
-    outro_start = intro_seconds + question_count * question_block
-    _mix_event(track, outro_start, _phrase(outro_seconds, outro_notes, volume=0.12))
-    _mix_event(track, outro_start + 0.2, _chime((783.99, 987.77, 1174.66), note_duration=0.16, volume=0.12))
-    np.clip(track, -0.92, 0.92, out=track)
-    return track
-
-
-def add_puzzle_audio(video_path: str, questions: Iterable[Dict[str, str]],
-                     intro_seconds: float = 4.0, outro_seconds: float = 4.0,
-                     answer_seconds: float = 2.5) -> str:
-    """Add original synthesized melodies, countdown cues, transitions, and applause."""
-    question_count = len(list(questions))
+def _mix_video_audio(video_path: str, build_cues) -> str:
     temporary_path = f"{video_path}.with-audio.mp4"
     video = None
-    audio = None
-    video_with_audio = None
+    final_video = None
+    final_audio = None
+    sources: List[AudioFileClip] = []
+    clips = []
     try:
         video = VideoFileClip(video_path, audio=False)
-        soundtrack = _create_soundtrack(
-            question_count,
-            video.duration,
-            intro_seconds,
-            outro_seconds,
-            answer_seconds,
-        )
-        audio = AudioArrayClip(soundtrack, fps=SAMPLE_RATE)
-        video_with_audio = video.set_audio(audio)
-        video_with_audio.write_videofile(
+        build_cues(video.duration, sources, clips)
+        final_audio = CompositeAudioClip(clips).set_duration(video.duration)
+        final_video = video.set_audio(final_audio)
+        final_video.write_videofile(
             temporary_path,
             fps=video.fps or 24,
             codec="libx264",
             audio_codec="aac",
-            audio_fps=SAMPLE_RATE,
+            audio_fps=44100,
             preset="medium",
             threads=2,
             logger=None,
@@ -175,64 +105,110 @@ def add_puzzle_audio(video_path: str, questions: Iterable[Dict[str, str]],
             os.remove(temporary_path)
         raise
     finally:
-        if video_with_audio is not None:
-            video_with_audio.close()
-        if audio is not None:
-            audio.close()
+        if final_video is not None:
+            final_video.close()
+        if final_audio is not None:
+            final_audio.close()
+        for clip in clips:
+            try:
+                clip.close()
+            except Exception:
+                pass
+        for source in sources:
+            source.close()
         if video is not None:
             video.close()
 
 
-def _create_short_soundtrack(total_duration: float, think_seconds: float = 5.0) -> np.ndarray:
-    track = np.zeros((int(math.ceil(total_duration * SAMPLE_RATE)), CHANNELS), dtype=np.float32)
-    _mix_event(track, 0.0, _chime((783.99, 987.77, 1174.66), note_duration=0.11, volume=0.16))
+def add_puzzle_audio(
+    video_path: str,
+    questions: Iterable[Dict[str, str]],
+    intro_seconds: float = 4.0,
+    outro_seconds: float = 4.0,
+    answer_seconds: float = 2.5,
+) -> str:
+    """Mix the licensed music and event cues into a ten-question puzzle video."""
+    question_count = len(list(questions))
+    question_block = 10.0 + answer_seconds
+    outro_start = intro_seconds + question_count * question_block
 
-    waiting_notes = (659.25, 783.99, 880.0, 1046.5)
-    for index, note_time in enumerate(np.arange(0.35, think_seconds - 0.3, 0.55)):
-        _mix_event(track, float(note_time), _tone(waiting_notes[index % len(waiting_notes)], 0.32, volume=0.045))
-    for second in range(1, int(think_seconds)):
-        _mix_event(track, float(second), _chime((880.0, 1174.66), note_duration=0.05, volume=0.12))
+    def build_cues(duration: float, sources: List[AudioFileClip], clips: List) -> None:
+        _add_cue(INTRO_CUE, 0, duration, 0.82, sources, clips, max_duration=intro_seconds)
+        _add_music_bed(intro_seconds, min(outro_start, duration - outro_seconds),
+                       sources, clips)
+        _add_cue(OUTRO_CUE, outro_start, duration, 0.8, sources, clips,
+                 max_duration=outro_seconds)
 
-    _mix_event(track, think_seconds, _chime((659.25, 783.99, 1046.5, 1318.51), volume=0.18))
-    _mix_event(track, think_seconds + 0.08, _clap(duration=0.8, volume=0.1))
-    _mix_event(track, max(0.0, total_duration - 0.55),
-               _chime((783.99, 987.77, 1174.66), note_duration=0.12, volume=0.12))
-    np.clip(track, -0.92, 0.92, out=track)
-    return track
+        for index in range(question_count):
+            question_start = intro_seconds + index * question_block
+            _add_cue(REVEAL_CUE, question_start, duration, 0.72, sources, clips,
+                     max_duration=1.5, fade_out=0.45)
+            _add_cue(COUNTDOWN_CUE, question_start + 6.5, duration, 0.78,
+                     sources, clips, max_duration=3.5, source_offset=0.75,
+                     fade_in=0.18, fade_out=0.45)
+            _add_cue(REVEAL_CUE, question_start + 10.0, duration, 1.05,
+                     sources, clips, max_duration=answer_seconds, fade_out=0.55)
+
+    return _mix_video_audio(video_path, build_cues)
 
 
 def add_puzzle_short_audio(video_path: str, think_seconds: float = 5.0) -> str:
-    """Add original synthesized countdown and answer-reveal sounds to a vertical Short."""
-    temporary_path = f"{video_path}.with-audio.mp4"
-    video = None
-    audio = None
-    video_with_audio = None
-    try:
-        video = VideoFileClip(video_path, audio=False)
-        soundtrack = _create_short_soundtrack(video.duration, think_seconds)
-        audio = AudioArrayClip(soundtrack, fps=SAMPLE_RATE)
-        video_with_audio = video.set_audio(audio)
-        video_with_audio.write_videofile(
-            temporary_path,
-            fps=video.fps or 24,
-            codec="libx264",
-            audio_codec="aac",
-            audio_fps=SAMPLE_RATE,
-            preset="medium",
-            threads=2,
-            logger=None,
-            ffmpeg_params=["-pix_fmt", "yuv420p"],
-        )
-        os.replace(temporary_path, video_path)
-        return video_path
-    except Exception:
-        if os.path.exists(temporary_path):
-            os.remove(temporary_path)
-        raise
-    finally:
-        if video_with_audio is not None:
-            video_with_audio.close()
-        if audio is not None:
-            audio.close()
-        if video is not None:
-            video.close()
+    """Use the same licensed cues for the vertical puzzle Short."""
+
+    def build_cues(duration: float, sources: List[AudioFileClip], clips: List) -> None:
+        _add_cue(INTRO_CUE, 0, duration, 0.75, sources, clips, max_duration=1.25)
+        _add_music_bed(1.25, min(think_seconds, duration), sources, clips,
+                       volume=0.18)
+        _add_cue(COUNTDOWN_CUE, max(1.25, think_seconds - 3.0), duration,
+                 0.75, sources, clips, max_duration=3.0, source_offset=1.0,
+                 fade_in=0.25, fade_out=0.25)
+        _add_cue(REVEAL_CUE, think_seconds, duration, 1.0, sources, clips,
+                 max_duration=1.5, fade_out=0.4)
+        _add_cue(OUTRO_CUE, max(think_seconds + 1.0, duration - 1.5),
+                 duration, 0.65, sources, clips, max_duration=1.5,
+                 source_offset=1.0, fade_in=0.12, fade_out=0.4)
+
+    return _mix_video_audio(video_path, build_cues)
+
+
+def add_word_game_audio(
+    video_path: str,
+    round_events: Iterable[Dict],
+    intro_seconds: float = 5.0,
+    outro_seconds: float = 6.0,
+) -> str:
+    """Add the game-show soundtrack to a word-game video using absolute event times.
+
+    Each round event may contain `clue_times` (seconds), `countdown_start`
+    (start of its final five seconds), `answer_time`, and `is_bonus`. A bonus
+    event may also contain `start` to place its musical sting at round entry.
+    """
+    events = list(round_events)
+
+    def build_cues(duration: float, sources: List[AudioFileClip], clips: List) -> None:
+        outro_start = max(0.0, duration - outro_seconds)
+        _add_cue(INTRO_CUE, 0, duration, 0.82, sources, clips,
+                 max_duration=intro_seconds)
+        _add_music_bed(min(intro_seconds, duration), outro_start, sources, clips,
+                       volume=0.25)
+        _add_cue(OUTRO_CUE, outro_start, duration, 0.8, sources, clips,
+                 max_duration=outro_seconds)
+
+        for event in events:
+            if event.get("is_bonus") and event.get("start") is not None:
+                _add_cue(BONUS_CUE, float(event["start"]), duration, 0.8,
+                         sources, clips, max_duration=4.0, fade_in=0.12,
+                         fade_out=0.6)
+            for clue_time in event.get("clue_times", []):
+                _add_cue(REVEAL_CUE, float(clue_time), duration, 0.72,
+                         sources, clips, max_duration=1.2, fade_out=0.4)
+            if event.get("countdown_start") is not None:
+                _add_cue(COUNTDOWN_CUE, float(event["countdown_start"]), duration,
+                         0.82, sources, clips, max_duration=5.0,
+                         fade_in=0.2, fade_out=0.5)
+            answer_time = event.get("answer_time")
+            if answer_time is not None:
+                _add_cue(REVEAL_CUE, float(answer_time), duration, 1.05,
+                         sources, clips, max_duration=1.8, fade_out=0.5)
+
+    return _mix_video_audio(video_path, build_cues)

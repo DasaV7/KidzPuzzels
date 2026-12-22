@@ -14,6 +14,16 @@ from services.youtube_service import upload_video
 
 os.makedirs("generated", exist_ok=True)
 
+AUDIO_LIBRARY_CREDITS = (
+    '\n\nAudio: "Game Show" by Silent Partner; "Tick Tock" by Jimmy Fontanez / '
+    'Media Right Productions; "Magic Chime" from YouTube Audio Library.'
+)
+PUZZLE_VIDEO_DESCRIPTION = (
+    "A fun, family-friendly quiz for preschool learners. Ten simple questions with three choices and time to think."
+    "\n\n#KidsQuiz #PreschoolLearning #KidsPuzzles"
+    + AUDIO_LIBRARY_CREDITS
+)
+
 
 def _youtube_error_message(error: Exception) -> str:
     details = str(error)
@@ -121,6 +131,7 @@ def _upload_puzzle_short(result: dict) -> None:
                 "Can you guess the answer before the reveal? Play along with Kidz_Puzzels!\n\n"
                 f"Watch the full puzzle video: {result['youtube_url']}\n\n"
                 "#Shorts #KidsQuiz #KidzPuzzels"
+                + AUDIO_LIBRARY_CREDITS
             )
             short_url = upload_short(
                 result["short_video_path"],
@@ -167,7 +178,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 st.markdown('<div class="main-title">🧩 Kids Puzzle Video Generator</div>', unsafe_allow_html=True)
 st.markdown('<div class="sub-title">A cheerful 10-question quiz for little learners</div>', unsafe_allow_html=True)
-st.info("Load your questions, then create a 10-puzzle episode and a vertical Short featuring one of its questions. When YouTube upload is enabled, both videos are uploaded to Kidz_Puzzels with original synthesized sound and colorful artwork.")
+st.info("Load your questions, then create a 10-puzzle episode and a vertical Short featuring one of its questions. Both use a game-show music bed and timed Audio Library cues; enable YouTube upload to publish them to Kidz_Puzzels.")
 
 with st.sidebar:
     st.header("Episode settings")
@@ -255,7 +266,7 @@ if questions:
                     youtube_url = upload_video(
                         video_path,
                         video_title,
-                        "A fun, family-friendly quiz for preschool learners. Ten simple questions with three choices and time to think.\n\n#KidsQuiz #PreschoolLearning #KidsPuzzles",
+                        PUZZLE_VIDEO_DESCRIPTION,
                     )
                     status.update(label="Video uploaded", state="complete")
                 st.session_state.puzzle_result["youtube_url"] = youtube_url
@@ -283,7 +294,7 @@ if result:
                     youtube_url = upload_video(
                         result["video_path"],
                         result["title"],
-                        "A fun, family-friendly quiz for preschool learners. Ten simple questions with three choices and time to think.\n\n#KidsQuiz #PreschoolLearning #KidsPuzzles",
+                        PUZZLE_VIDEO_DESCRIPTION,
                     )
                     result["youtube_url"] = youtube_url
                     _add_uploaded_video_to_playlist(result)
