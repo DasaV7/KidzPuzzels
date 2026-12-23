@@ -92,7 +92,7 @@ def _render_puzzle_short(result: dict) -> None:
         add_puzzle_short_audio(output_path)
     except Exception as exc:
         result["short_audio_warning"] = str(exc)
-        st.warning(f"The Short was created, but its synthesized audio could not be added: {exc}")
+        st.warning(f"The Short was created, but its audio could not be added: {exc}")
 
     result["short_render_error"] = None
 
@@ -167,7 +167,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 st.markdown('<div class="main-title">🧩 Kids Puzzle Video Generator</div>', unsafe_allow_html=True)
 st.markdown('<div class="sub-title">A cheerful 10-question quiz for little learners</div>', unsafe_allow_html=True)
-st.info("Load your questions, then create a 10-puzzle episode and a vertical Short featuring one of its questions. When YouTube upload is enabled, both videos are uploaded to Kidz_Puzzels with original synthesized sound and colorful artwork.")
+st.info("Load your questions, then create a 10-puzzle episode and a vertical Short featuring one of its questions. When YouTube upload is enabled, both videos are uploaded to Kidz_Puzzels with polished music and sound effects and colorful artwork.")
 
 with st.sidebar:
     st.header("Episode settings")
@@ -218,7 +218,7 @@ if questions:
             with st.status("Creating your puzzle episode...", expanded=True) as status:
                 st.write("Drawing colorful question and answer slides from your assets folder...")
                 video_path, _ = create_puzzle_video(chosen, output_path=video_path)
-                status.update(label="Adding original music and sound effects...", state="running")
+                status.update(label="Adding music and sound effects...", state="running")
                 add_puzzle_audio(video_path, chosen)
                 status.update(label="Video rendered with audio", state="complete")
             st.session_state.puzzle_result = {
