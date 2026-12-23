@@ -278,9 +278,59 @@ def _create_title_slide(title: str, subtitle: str, background: Image.Image, outp
     image.convert("RGB").save(output_path, quality=95)
 
 
+def _draw_thumbs_up(draw, x: int, y: int, scale: float = 1.0, color: str = "white") -> None:
+    def box(left, top, right, bottom):
+        return (x + left * scale, y + top * scale, x + right * scale, y + bottom * scale)
+    draw.rounded_rectangle(box(0, 22, 14, 52), radius=3 * scale, fill=color)
+    draw.rounded_rectangle(box(18, 22, 54, 52), radius=8 * scale, fill=color)
+    draw.rounded_rectangle(box(30, 2, 44, 30), radius=7 * scale, fill=color)
+
+
+def _end_screen_base(background: Image.Image) -> Image.Image:
+    """End screen with a thank-you message and empty slots for YouTube's playlist/video end-screen elements."""
+    image = background.convert("RGBA")
+    image = Image.alpha_composite(image, Image.new("RGBA", image.size, (30, 45, 80, 70)))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((60, 40, 1220, 680), radius=54, fill=(255, 255, 255, 238), outline="#FFE66D", width=9)
+    _center_text(draw, "Thanks for watching!", 62, _font(70), fill="#845EC2")
+    _center_text(draw, "Subscribe  &  Like  for more puzzles", 150, _font(36, bold=False), fill=INK)
+
+    # Slots sit where YouTube end-screen elements (playlist, next video) are added in YouTube Studio.
+    for left, label, outline in ((100, "Puzzle Playlist", "#4D96FF"), (700, "Watch Next", "#6BCB77")):
+        draw.rounded_rectangle((left, 215, left + 480, 495), radius=28, fill="#F4F9FF", outline=outline, width=6)
+        label_font = _font(32)
+        box = draw.textbbox((0, 0), label, font=label_font)
+        draw.text((left + (480 - (box[2] - box[0])) // 2, 335), label, font=label_font, fill=outline)
+    return image
+
+
+def _create_end_screen_clip(background: Image.Image, duration: float):
+    base = _end_screen_base(background).convert("RGB")
+    subscribe_font, like_font = _font(40), _font(40)
+
+    def make_frame(t):
+        frame = base.copy()
+        draw = ImageDraw.Draw(frame)
+        # Gentle pulse draws the eye to the buttons without flashing.
+        pulse = 1.0 + 0.04 * math.sin(t * 2 * math.pi * 0.9)
+        width, height = int(380 * pulse), int(96 * pulse)
+        left, top = 330 - (width - 380) // 2, 545 - (height - 96) // 2
+        draw.rounded_rectangle((left, top, left + width, top + height), radius=height // 2,
+                               fill="#FF3B3B", outline="white", width=4)
+        text_box = draw.textbbox((0, 0), "SUBSCRIBE", font=subscribe_font)
+        draw.text((left + (width - (text_box[2] - text_box[0])) // 2, top + (height - 40) // 2 - 4),
+                  "SUBSCRIBE", font=subscribe_font, fill="white")
+        draw.rounded_rectangle((740, 545, 970, 641), radius=48, fill="#4D96FF", outline="white", width=4)
+        _draw_thumbs_up(draw, 768, 568, scale=1.0)
+        draw.text((846, 575), "LIKE", font=like_font, fill="white")
+        return np.array(frame)
+
+    return VideoClip(make_frame=make_frame, duration=duration).set_fps(FPS).fadein(0.45)
+
+
 def create_puzzle_video(questions: Iterable[Dict[str, str]], output_path: str = "generated/kids_puzzle_quiz.mp4",
                         answer_seconds: float = 2.5, intro_seconds: float = 4.0,
-                        outro_seconds: float = 4.0) -> Tuple[str, Dict[str, list]]:
+                        outro_seconds: float = 8.0) -> Tuple[str, Dict[str, list]]:
     """Render ten validated sheet questions as a 720p MP4; each question has 10 seconds to answer."""
     items = list(questions)
     if len(items) != 10:
@@ -322,11 +372,8 @@ def create_puzzle_video(questions: Iterable[Dict[str, str]], output_path: str = 
             clips.append(_answer_reveal_clip(answer_path, answer_seconds, correct_index))
             used_images.extend([os.path.basename(question_path), os.path.basename(answer_path)])
 
-        outro_path = "generated/slides/outro.png"
-        _create_title_slide("Fantastic job, puzzle pros!", "Like  |  Share  |  Subscribe to Kidz_Puzzels!",
-                            _background(11, background_paths), outro_path)
-        clips.append(ImageClip(outro_path).set_duration(outro_seconds).fadein(0.45))
-        used_images.append(os.path.basename(outro_path))
+        # YouTube end-screen elements need at least 5 seconds of footage.
+        clips.append(_create_end_screen_clip(_background(11, background_paths), max(outro_seconds, 5.0)))
 
         final_video = concatenate_videoclips(clips, method="compose")
         try:
