@@ -22,7 +22,19 @@ GAME_SHOW = "Silent Partner - Game Show.mp3"
 TICK_TOCK = "Jimmy Fontanez_Media Right Productions - Tick Tock.mp3"
 MAGIC_CHIME = "YouTube Audio Library - Magic Chime.mp3"
 
-EVENT_NAMES = ("intro", "outro", "think_10", "think_5", "final_ticks", "reveal", "swish")
+EVENT_NAMES = ("intro", "outro", "think_10", "think_5", "think_20", "final_ticks", "reveal",
+               "celebrate", "bonus", "swish")
+
+# Where each source track comes from; keep in sync with assets/sounds/ATTRIBUTION.md.
+TRACK_CREDITS = (
+    "Game Show by Silent Partner (YouTube Audio Library)",
+    "Tick Tock by Jimmy Fontanez / Media Right Productions (YouTube Audio Library)",
+    "Magic Chime (YouTube Audio Library)",
+)
+
+
+def music_credits() -> str:
+    return "Music: " + "; ".join(TRACK_CREDITS)
 
 
 def _load(filename: str) -> np.ndarray:
@@ -114,7 +126,7 @@ def build_events() -> Dict[str, np.ndarray]:
     events["outro"] = _master(_normalize(outro, 0.17), Compressor(threshold_db=-18, ratio=2.5))
 
     # Quiet bed under the thinking time: a steady section of the tick-tock track.
-    for name, seconds, start in (("think_10", 10.0, 12.0), ("think_5", 5.0, 12.0)):
+    for name, seconds, start in (("think_10", 10.0, 12.0), ("think_5", 5.0, 12.0), ("think_20", 20.0, 12.0)):
         bed = _fade(_slice(tick_tock, start, seconds), fade_in=0.4, fade_out=0.6)
         events[name] = _master(_normalize(bed, 0.07), LowpassFilter(9000),
                                Compressor(threshold_db=-22, ratio=3.0))
@@ -132,6 +144,19 @@ def build_events() -> Dict[str, np.ndarray]:
     events["reveal"] = _master(reveal, Reverb(room_size=0.35, wet_level=0.18, dry_level=0.85),
                                gain=2.0)
 
+
+    # Word-game cues: a two-note rising chime for solves, and an energetic music sting for the bonus round.
+    base = _normalize(_slice(chime, 0.0, 3.2), 0.05)
+    rise = np.zeros_like(base)
+    shifted = PitchShift(semitones=7)(base, SAMPLE_RATE)
+    delay = int(0.3 * SAMPLE_RATE)
+    rise[:, delay:] = shifted[:, :-delay] * 0.8
+    octave = PitchShift(semitones=12)(base, SAMPLE_RATE) * 0.3
+    celebrate = _fade(base + rise + octave, fade_in=0.004, fade_out=1.0)
+    events["celebrate"] = _master(celebrate, Reverb(room_size=0.4, wet_level=0.2, dry_level=0.85), gain=2.0)
+
+    bonus = _fade(_slice(game_show, 54.0, 3.6), fade_in=0.08, fade_out=1.0)
+    events["bonus"] = _master(_normalize(bonus, 0.17), Compressor(threshold_db=-18, ratio=2.5))
     events["swish"] = _swish()
     return events
 

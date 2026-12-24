@@ -19,9 +19,11 @@ By default, the app opens the spreadsheet named `Birthday Video Names` and reads
 
 Share the spreadsheet with the service-account email as a Viewer. At least 10 valid questions are required. The `Correct` cell must match one of the three option values (case-insensitive). The app samples ten questions from the selected category; a category must itself contain ten or more questions if filtered.
 
-## Word Game tab
+## Word Game tab (ages 8-10)
 
-The **Word Game** tab reads the `WordGame` worksheet of the same spreadsheet (override with `word_game_worksheet` in the `[sheets]` secrets). Row 1 needs these headers (case and spacing are ignored; `Levels` is accepted for `Level`): `Word`, `Clue1`, `Clue2`, `Clue3`, `Category`, `Level`. Filter by category and level, then create a 10-word video: the clues appear one by one during the 10-second timer, the letter boxes fill in on reveal, and the same music, ticking bed, whoosh, reveal chime, and end screen as the puzzle videos are used. Word game videos are uploaded but not added to the puzzle playlist, and no Short is created.
+The **Word Game** tab reads the `WordGame` worksheet of the same spreadsheet (override with `word_game_worksheet` in the `[sheets]` secrets). Row 1 needs these headers (case and spacing are ignored): `Word`, `Category`, `Difficulty`, `Clue1`, `Clue2`, `Clue3`, `ScrambledWord`, `FunFact`. Filter by category and difficulty, then create an episode of about 3.3 minutes: 5 clue riddles, 3 scrambled-word rounds, and a bonus round that combines clues and scrambling. Rows are used per round type: riddles need the three clues and a fun fact, scrambles need `ScrambledWord` and a fun fact, and the bonus needs both.
+
+Viewers keep their own score: 3, 2, or 1 points for solving after clue 1, 2, or 3; scrambles are worth 3; the bonus is worth double (6/4/2). Each reveal shows the answer, then the row's fun fact, and a score card ends the game before the end screen. Uploads go to the public **Kidz_Puzzels - Word Games** playlist, and the description credits the music (see `assets/sounds/ATTRIBUTION.md`). No Short is created.
 
 ## Streamlit secrets
 

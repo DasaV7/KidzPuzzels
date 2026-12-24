@@ -12,6 +12,10 @@ SCOPES = [
 ]
 PLAYLIST_TITLE = "Kidz_Puzzels - Puzzle Videos"
 PLAYLIST_DESCRIPTION = "Fun, family-friendly puzzle videos from the Kidz_Puzzels channel."
+WORD_GAME_PLAYLIST_TITLE = "Kidz_Puzzels - Word Games"
+WORD_GAME_PLAYLIST_DESCRIPTION = "Riddles, word scrambles, and bonus rounds for ages 8-10 from Kidz_Puzzels."
+WORD_GAME_TAGS = ["word game", "word puzzles for kids", "riddles for kids", "word scramble", "guess the word",
+                  "kids quiz", "ages 8-10"]
 
 
 def get_youtube_service():
@@ -32,7 +36,7 @@ def get_youtube_service():
         raise RuntimeError(f"Could not authenticate with YouTube: {exc}") from exc
 
 
-def upload_video(video_path: str, title: str, description: str = "") -> str:
+def upload_video(video_path: str, title: str, description: str = "", tags=None) -> str:
     """Upload a puzzle video; audience setting is explicitly marked Made for Kids."""
     try:
         youtube = get_youtube_service()
@@ -40,7 +44,7 @@ def upload_video(video_path: str, title: str, description: str = "") -> str:
             "snippet": {
                 "title": title[:100],
                 "description": description,
-                "tags": ["kids quiz", "puzzles for kids", "preschool learning", "fun quiz", "animals", "colours", "shapes"],
+                "tags": tags or ["kids quiz", "puzzles for kids", "preschool learning", "fun quiz", "animals", "colours", "shapes"],
                 "categoryId": "27",
             },
             "status": {
@@ -102,7 +106,8 @@ def set_video_thumbnail(video_url: str, thumbnail_path: str) -> None:
         raise RuntimeError(f"Could not set the generated YouTube thumbnail: {exc}") from exc
 
 
-def _get_or_create_puzzle_playlist(youtube) -> str:
+def _get_or_create_puzzle_playlist(youtube, title: str = PLAYLIST_TITLE,
+                                   description: str = PLAYLIST_DESCRIPTION) -> str:
     page_token = None
     while True:
         response = youtube.playlists().list(
@@ -112,7 +117,7 @@ def _get_or_create_puzzle_playlist(youtube) -> str:
             pageToken=page_token,
         ).execute()
         for playlist in response.get("items", []):
-            if playlist.get("snippet", {}).get("title") == PLAYLIST_TITLE:
+            if playlist.get("snippet", {}).get("title") == title:
                 playlist_id = playlist["id"]
                 if playlist.get("status", {}).get("privacyStatus") != "public":
                     youtube.playlists().update(
@@ -128,8 +133,8 @@ def _get_or_create_puzzle_playlist(youtube) -> str:
         part="snippet,status",
         body={
             "snippet": {
-                "title": PLAYLIST_TITLE,
-                "description": PLAYLIST_DESCRIPTION,
+                "title": title,
+                "description": description,
             },
             "status": {"privacyStatus": "public"},
         },
@@ -154,14 +159,15 @@ def _playlist_contains_video(youtube, playlist_id: str, video_id: str) -> bool:
             return False
 
 
-def add_video_to_puzzle_playlist(video_url: str) -> str:
+def add_video_to_puzzle_playlist(video_url: str, playlist_title: str = PLAYLIST_TITLE,
+                                 playlist_description: str = PLAYLIST_DESCRIPTION) -> str:
     """Ensure the public channel playlist exists and add this upload only once."""
     video_id = parse_qs(urlparse(video_url).query).get("v", [None])[0]
     if not video_id:
         raise ValueError("Could not find a YouTube video ID in the uploaded video URL.")
     try:
         youtube = get_youtube_service()
-        playlist_id = _get_or_create_puzzle_playlist(youtube)
+        playlist_id = _get_or_create_puzzle_playlist(youtube, playlist_title, playlist_description)
         if not _playlist_contains_video(youtube, playlist_id, video_id):
             youtube.playlistItems().insert(
                 part="snippet",
@@ -174,4 +180,4 @@ def add_video_to_puzzle_playlist(video_url: str) -> str:
             ).execute()
         return f"https://www.youtube.com/playlist?list={playlist_id}"
     except Exception as exc:
-        raise RuntimeError(f"Could not add the uploaded video to the {PLAYLIST_TITLE} playlist: {exc}") from exc
+        raise RuntimeError(f"Could not add the uploaded video to the {playlist_title} playlist: {exc}") from exc

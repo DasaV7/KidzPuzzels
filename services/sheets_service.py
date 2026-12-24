@@ -12,15 +12,18 @@ REQUIRED_HEADERS = ["Question", "OptionA", "OptionB", "OptionC", "Correct", "Cat
 DEFAULT_SPREADSHEET_NAME = "Birthday Video Names"
 DEFAULT_WORKSHEET_NAME = "Puzzels"
 DEFAULT_WORD_GAME_WORKSHEET_NAME = "WordGame"
-WORD_GAME_HEADERS = ["Word", "Clue1", "Clue2", "Clue3", "Category", "Level"]
+WORD_GAME_HEADERS = ["Word", "Category", "Difficulty", "Clue1", "Clue2", "Clue3", "ScrambledWord", "FunFact"]
+WORD_GAME_REQUIRED = ["Word", "Category", "Difficulty"]
 # Accepted spellings of each WordGame column header (compared without case, spaces, or punctuation).
 WORD_GAME_ALIASES = {
     "Word": ("word", "answer"),
-    "Clue1": ("clue1", "clue01", "hint1", "firstclue"),
-    "Clue2": ("clue2", "clue02", "hint2", "secondclue"),
-    "Clue3": ("clue3", "clue03", "hint3", "thirdclue"),
     "Category": ("category",),
-    "Level": ("level", "levels"),
+    "Difficulty": ("difficulty", "level", "levels"),
+    "Clue1": ("clue1", "clue01", "hint1"),
+    "Clue2": ("clue2", "clue02", "hint2"),
+    "Clue3": ("clue3", "clue03", "hint3"),
+    "ScrambledWord": ("scrambledword", "scrambled", "scramble"),
+    "FunFact": ("funfact", "fact"),
 }
 
 
@@ -94,7 +97,7 @@ def _normalize_header(header) -> str:
 
 
 def get_word_game_rows(worksheet_name=None):
-    """Read and validate word-game rows (Word, three clues, Category, Level) from the "WordGame" sheet."""
+    """Read word-game rows (Word, Category, Difficulty, Clue1-3, ScrambledWord, FunFact) from the "WordGame" sheet."""
     try:
         sheets_config = st.secrets["sheets"]
         spreadsheet_id = str(sheets_config.get("spreadsheet_id", "")).strip()
@@ -113,6 +116,7 @@ def get_word_game_rows(worksheet_name=None):
 
 
 def parse_word_game_rows(rows, worksheet_name=DEFAULT_WORD_GAME_WORKSHEET_NAME):
+    """Return rows keyed by WORD_GAME_HEADERS; blank optional cells stay empty (rows are filtered per round type)."""
     if not rows:
         raise ValueError(f"The '{worksheet_name}' worksheet has no word rows.")
     by_normalized = {_normalize_header(header): header for header in rows[0].keys()}
@@ -130,10 +134,8 @@ def parse_word_game_rows(rows, worksheet_name=DEFAULT_WORD_GAME_WORKSHEET_NAME):
         row = {header: str(raw.get(column_for[header], "")).strip() for header in WORD_GAME_HEADERS}
         if not any(row.values()):
             continue
-        missing_values = [key for key, value in row.items() if not value]
+        missing_values = [key for key in WORD_GAME_REQUIRED if not row[key]]
         if missing_values:
             raise ValueError(f"WordGame row {row_number} has empty values in: {', '.join(missing_values)}")
         clean_rows.append(row)
-    if len(clean_rows) < 10:
-        raise ValueError(f"At least 10 valid words are required; found {len(clean_rows)}.")
     return clean_rows
