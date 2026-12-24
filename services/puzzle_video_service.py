@@ -203,24 +203,28 @@ def _question_slide(question: Dict[str, str], number: int, background: Image.Ima
     return output_path
 
 
+def _draw_countdown_bar(draw, t: float, duration: float) -> None:
+    """Timer bar with a cheerful star that follows the remaining time."""
+    bar_left, bar_top, bar_width, bar_height = 110, 691, 1060, 16
+    draw.rounded_rectangle((bar_left, bar_top, bar_left + bar_width, bar_top + bar_height),
+                           radius=8, fill="#FFFFFF", outline="#845EC2", width=2)
+    progress = max(0.0, min(1.0, t / duration))
+    progress_width = int(bar_width * progress)
+    if progress_width:
+        draw.rounded_rectangle((bar_left, bar_top, bar_left + progress_width, bar_top + bar_height),
+                               radius=8, fill="#FF6B6B")
+    star_x = bar_left + progress_width
+    star_y = bar_top - 5 + math.sin(t * 7) * 4
+    _draw_star(draw, star_x, star_y, 13, "#FFD93D", rotation=t * 1.8 - math.pi / 2)
+
+
 def _countdown_clip(image_path: str, duration: float):
     """Animate the timer bar and a cheerful star that follows the remaining time."""
     base = Image.open(image_path).convert("RGB")
-    bar_left, bar_top, bar_width, bar_height = 110, 691, 1060, 16
 
     def make_frame(t):
         frame = base.copy()
-        draw = ImageDraw.Draw(frame)
-        draw.rounded_rectangle((bar_left, bar_top, bar_left + bar_width, bar_top + bar_height),
-                               radius=8, fill="#FFFFFF", outline="#845EC2", width=2)
-        progress = max(0.0, min(1.0, t / duration))
-        progress_width = int(bar_width * progress)
-        if progress_width:
-            draw.rounded_rectangle((bar_left, bar_top, bar_left + progress_width, bar_top + bar_height),
-                                   radius=8, fill="#FF6B6B")
-        star_x = bar_left + progress_width
-        star_y = bar_top - 5 + math.sin(t * 7) * 4
-        _draw_star(draw, star_x, star_y, 13, "#FFD93D", rotation=t * 1.8 - math.pi / 2)
+        _draw_countdown_bar(ImageDraw.Draw(frame), t, duration)
         return np.array(frame)
 
     return VideoClip(make_frame=make_frame, duration=duration).set_fps(FPS).fadein(0.45).fadeout(0.35)

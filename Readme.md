@@ -19,6 +19,10 @@ By default, the app opens the spreadsheet named `Birthday Video Names` and reads
 
 Share the spreadsheet with the service-account email as a Viewer. At least 10 valid questions are required. The `Correct` cell must match one of the three option values (case-insensitive). The app samples ten questions from the selected category; a category must itself contain ten or more questions if filtered.
 
+## Word Game tab
+
+The **Word Game** tab reads the `WordGame` worksheet of the same spreadsheet (override with `word_game_worksheet` in the `[sheets]` secrets). Row 1 needs these headers (case and spacing are ignored; `Levels` is accepted for `Level`): `Word`, `Clue1`, `Clue2`, `Clue3`, `Category`, `Level`. Filter by category and level, then create a 10-word video: the clues appear one by one during the 10-second timer, the letter boxes fill in on reveal, and the same music, ticking bed, whoosh, reveal chime, and end screen as the puzzle videos are used. Word game videos are uploaded but not added to the puzzle playlist, and no Short is created.
+
 ## Streamlit secrets
 
 Configure the Google Sheets service account and YouTube OAuth refresh-token credentials in this app's Streamlit secrets; do not commit credentials:
