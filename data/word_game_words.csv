@@ -1,0 +1,143 @@
+Word,Category,Difficulty,Clue1,Clue2,Clue3,ScrambledWord,FunFact
+Elephant,Animals,Easy,I am the largest land animal,I use my long trunk like a hand,I have big ears and ivory tusks,NTPEAHEL,An elephant's trunk has tens of thousands of muscles.
+Giraffe,Animals,Easy,I am the tallest animal in the world,I have a very long neck and a spotted coat,I eat leaves from tall acacia trees,REAFFGI,Giraffes have the same number of neck bones as you: seven!
+Penguin,Animals,Easy,I am a bird that cannot fly,I live in cold places and swim very well,I waddle and look like I wear a tuxedo,UENIGPN,Emperor penguin dads keep the egg warm on top of their feet.
+Dolphin,Animals,Easy,I live in the ocean but breathe air,I am smart and love to jump through waves,I talk using clicks and whistles,DNHPOLI,Dolphins sleep with half of their brain awake.
+Kangaroo,Animals,Easy,I come from Australia,I hop on my strong back legs,My baby rides in my pouch,OANKAGOR,"A baby kangaroo, called a joey, is only the size of a jellybean when born."
+Octopus,Animals,Medium,I live in the sea and have a soft body,I have eight arms,I can squirt ink and change color,SOCTUPO,An octopus has three hearts.
+Butterfly,Animals,Easy,I begin my life as a caterpillar,I rest inside a chrysalis,I have colorful wings and sip nectar,FTULYRBET,Butterflies taste with their feet.
+Cheetah,Animals,Medium,I am a big cat with black spots,I am the fastest land animal,I can sprint faster than a car in a city,EHHATEC,A cheetah can speed up to about 100 km/h in just a few seconds.
+Owl,Animals,Easy,I am a bird that hunts at night,I can turn my head almost all the way around,I say hoo hoo,OLW,"Owls cannot move their eyes, so they turn their heads instead."
+Crocodile,Animals,Medium,I am a reptile with a long snout,I have lots of sharp teeth,I lurk in rivers and swamps,CODRCEOLI,Relatives of crocodiles lived at the same time as the dinosaurs.
+Hedgehog,Animals,Medium,I am small and I snuffle around at night,I curl into a ball when scared,My back is covered in spines,DGHOGEHE,"A hedgehog has around 5,000 to 7,000 spines."
+Flamingo,Animals,Medium,I am a tall bird with long thin legs,I often stand on just one leg,I am famous for my pink feathers,NLAIOFGM,Flamingos are born gray. Their food turns them pink.
+Chameleon,Animals,Hard,I am a reptile that loves to climb trees,My eyes can look in two directions at once,I can change my color,COHMEALEN,A chameleon's sticky tongue can be longer than its own body.
+Platypus,Animals,Hard,I am a mammal from Australia,I have a bill like a duck and a tail like a beaver,I am one of the few mammals that lay eggs,PLSYPUAT,The platypus is one of only a few mammals that lay eggs.
+Pelican,Animals,Medium,I am a large water bird,I scoop up fish when I dive,I have a huge pouch under my beak,AEPLICN,A pelican's pouch can hold more than its stomach can!
+Seahorse,Animals,Medium,I am a tiny fish that swims upright,My head looks a bit like a pony,Dad carries the babies in his pouch,ESARSOHE,Male seahorses are the ones who give birth to the babies.
+Gorilla,Animals,Medium,I am the biggest of the great apes,I live in a family group called a troop,I beat my chest to look tough,LOGILRA,Gorillas live in family groups called troops.
+Peacock,Animals,Medium,I am a bird that loves to show off,My feathers have eye-shaped patterns,I spread a giant fan of blue and green feathers,CPEAOKC,Only male peafowl have the big colorful tail feathers.
+Squirrel,Animals,Easy,I scamper up trees,I collect nuts for winter,I have a big bushy tail,RQUSIRLE,"Squirrels forget where they hide some nuts, which helps new trees grow."
+Camel,Animals,Easy,"I live in hot, dry deserts",I can go many days without water,I have one or two humps on my back,ALCME,"A camel's hump stores fat, not water."
+Jellyfish,Animals,Medium,I float in the ocean,My body is soft and see-through,I have stinging tentacles,SHEYFJLLI,"Jellyfish have no brain, no heart, and no bones."
+Hummingbird,Animals,Hard,I am one of the smallest birds,I can hover in the air,I sip nectar from flowers with my long beak,NBIMGHIUDMR,A hummingbird's wings beat dozens of times every second.
+Koala,Animals,Easy,I live in Australia and love to nap,I munch on eucalyptus leaves,I look like a little teddy bear,LAAKO,Koalas can sleep up to 20 hours a day.
+Walrus,Animals,Hard,I am a huge sea animal that loves cold places,I have whiskers and two long tusks,I use my tusks to climb onto the ice,LWRUAS,Walruses use their tusks to haul themselves onto the ice.
+Tortoise,Animals,Medium,I walk very slowly,I carry my home on my back,I can live for over a hundred years,SIREOTTO,Some tortoises live for more than 100 years.
+Rabbit,Animals,Easy,I have long ears and a fluffy tail,I love to nibble carrots,I hop around fast,ABRTBI,A rabbit's teeth never stop growing.
+Jupiter,Space,Medium,I am the biggest planet,I have a giant storm called the Great Red Spot,I have more than 90 moons,UPTREJI,Jupiter's Great Red Spot is a giant storm that has lasted for hundreds of years.
+Saturn,Space,Easy,I am a gas giant planet,I am famous for my beautiful rings,I am the sixth planet from the Sun,RAUSNT,Saturn is so light for its size that it would float in a giant bathtub.
+Mars,Space,Easy,I am a rocky planet,I am covered in red dust,People call me the Red Planet,MASR,"Mars has the tallest volcano in our solar system, called Olympus Mons."
+Venus,Space,Medium,I am the second planet from the Sun,I am the hottest planet,My thick clouds trap heat,SEVNU,A day on Venus is longer than a year on Venus.
+Mercury,Space,Medium,I am the smallest planet,I am closest to the Sun,I zip around the Sun in just 88 days,YRMERUC,A year on Mercury lasts only 88 Earth days.
+Neptune,Space,Medium,I am the farthest planet from the Sun,I look deep blue,I have super fast winds,ENNEPUT,Neptune has some of the fastest winds in the solar system.
+Uranus,Space,Hard,I am an icy blue-green planet,I spin on my side,I am the seventh planet from the Sun,RAUNUS,Uranus rolls around the Sun tilted on its side.
+Earth,Space,Easy,I am the third planet from the Sun,Most of me is covered in water,I am the only planet known to have life,HTREA,About 70 percent of Earth is covered by water.
+Moon,Space,Easy,I light up the night sky,I change shape from full to crescent,Astronauts have walked on me,OMON,The Moon moves about 3.8 centimeters farther from Earth every year.
+Sun,Space,Easy,I am a star,I am the center of our solar system,I give Earth light and heat,NSU,About a million Earths could fit inside the Sun.
+Comet,Space,Medium,I am a ball of dust and ice,I zoom around the Sun,I have a glowing tail,ECMTO,A comet's tail always points away from the Sun.
+Galaxy,Space,Medium,I am a giant group of stars,"I hold gas, dust, and planets too",The Milky Way is one of me,GLXAYA,"Our home galaxy, the Milky Way, has billions of stars."
+Rocket,Space,Easy,I blast off with lots of fire,I carry astronauts and satellites,I fly up into space,TCORKE,"Rockets must reach about 28,000 kilometers per hour to stay in orbit."
+Astronaut,Space,Medium,I wear a special suit,I float when I am in space,I travel in a rocket,AUAORTSNT,Astronauts grow a little taller in space because their spines stretch.
+Telescope,Space,Hard,I help people see faraway things,I have lenses or mirrors,I let you look closely at stars and planets,OETCESELP,Galileo pointed one at the sky in 1609 and spotted Jupiter's moons.
+Asteroid,Space,Hard,I am a rocky space traveler,I am smaller than a planet,Many of me live in a belt between Mars and Jupiter,TREAODIS,Most asteroids live in a belt between Mars and Jupiter.
+Meteor,Space,Hard,I am a flash of light in the night sky,I am a bit of space rock burning up,People call me a shooting star,EMOETR,Shooting stars are usually tiny grains of rock burning up in the air.
+Orbit,Space,Easy,Planets follow my path,I am a curved path around something,The Earth takes one year to complete me,IRTBO,Earth takes about 365 days to orbit the Sun.
+Eclipse,Space,Hard,I happen when one space object blocks another,The Moon can cover the Sun during me,I can turn day to darkness for a few minutes,LIECESP,The Moon is about 400 times smaller than the Sun but also about 400 times closer.
+Satellite,Space,Hard,I circle the Earth,"I help with maps, TV, and weather",I am sent up on a rocket,ASTLITLEE,"The first satellite, Sputnik 1, launched in 1957."
+Gravity,Space,Medium,I am an invisible force,I keep your feet on the ground,I pull things toward the Earth,RTIVYAG,Gravity on the Moon is about one sixth of gravity on Earth.
+Nebula,Space,Hard,I am a giant cloud in space,I am made of gas and dust,New stars are born inside me,ELUBNA,Some nebulae are star nurseries where new stars are born.
+Banana,Food,Easy,I am a yellow fruit,You peel me before you eat me,Monkeys love me,ANANBA,"Bananas are technically berries, but strawberries are not!"
+Pizza,Food,Easy,I am round and baked in an oven,I am topped with cheese and tomato sauce,I come in slices,ZIPAZ,Pizza Margherita is said to be named after Queen Margherita of Italy.
+Chocolate,Food,Easy,I am a sweet treat,I am made from cacao beans,"I can be milk, dark, or white",TEALOCCHO,Chocolate is made from the seeds of the cacao tree.
+Honey,Food,Easy,I am golden and sticky,I am made by bees,I taste great on toast,NEYOH,Honey can last for thousands of years without spoiling.
+Pumpkin,Food,Easy,"I am big, round, and orange",I grow on a vine,People carve me for Halloween,IPUMKNP,A pumpkin is a fruit because it has seeds inside.
+Strawberry,Food,Easy,"I am a red, juicy fruit",I am small and heart-shaped,My seeds grow on the outside,RRBATWRESY,A strawberry has about 200 seeds on the outside.
+Carrot,Food,Easy,I am a crunchy orange vegetable,I grow under the ground,Rabbits love to nibble me,CRAORT,"The first carrots were purple and yellow, not orange."
+Watermelon,Food,Easy,I am big and green on the outside,I am red and juicy on the inside,I have black seeds and taste great in summer,ALERNTOEWM,A watermelon is about 92 percent water.
+Popcorn,Food,Easy,I am a snack that goes pop,I come from corn kernels,People munch me at the movies,ROOPNCP,Popcorn pops when the water inside the kernel turns into steam.
+Cheese,Food,Easy,I am made from milk,"I can be yellow, white, or blue",Mice love me in cartoons,EEECSH,It takes about 10 liters of milk to make one kilogram of cheese.
+Broccoli,Food,Medium,I am a green vegetable,I look like a tiny tree,I am full of vitamins,IRCLOBCO,Broccoli is a cousin of cabbage and cauliflower.
+Pineapple,Food,Medium,I am a tropical fruit,I have a spiky crown,My skin is bumpy and my inside is sweet,LPPNIEEPA,A pineapple plant takes about two years to grow one fruit.
+Pancake,Food,Easy,I am flat and round,I am made from batter in a pan,You flip me and top me with syrup,ANPKEAC,"Pancake Day, held before Lent, is celebrated in many countries."
+Spaghetti,Food,Medium,I am a long thin pasta,I come from Italy,You twirl me on a fork,ATPGHTESI,Spaghetti comes from the Italian word for little strings.
+Avocado,Food,Medium,I am green with a big seed inside,My flesh is soft and creamy,I am used to make guacamole,AOCODAV,An avocado tree can take several years to grow its first fruit.
+Coconut,Food,Medium,I am a hairy brown fruit,I grow on palm trees,I have water and white flesh inside,TCNOUCO,"Coconuts float, so they can drift across oceans to new islands."
+Lemon,Food,Easy,I am a yellow fruit,I taste very sour,I am used to make lemonade,ONMLE,"Lemons have vitamin C, which helps keep you healthy."
+Mushroom,Food,Medium,I pop up in forests after rain,I have a cap and a stem,"I am a fungus, not a plant",UHOMSRMO,"Mushrooms are fungi, not plants."
+Potato,Food,Easy,I grow underground,"I can be baked, mashed, or made into chips",People love me as fries,TTPAOO,The potato was the first vegetable grown in space.
+Tomato,Food,Easy,I am red and round,I am used in ketchup,I am a fruit that many people call a vegetable,TAMOTO,A tomato is a fruit because it grows from a flower and holds seeds.
+Cucumber,Food,Medium,"I am long, green, and crunchy",I am used in salads,I can be turned into a pickle,UCRCMUEB,A cucumber is about 95 percent water.
+Rainbow,Nature,Easy,I appear after rain and sunshine,I have seven colors,I make a colorful arch in the sky,RAOBNWI,"A rainbow is really a full circle, but the ground gets in the way."
+Volcano,Nature,Medium,I am a mountain that can erupt,I can spill out hot lava,Ash and smoke rise from my top,OCVLANO,Most volcanoes on Earth are hidden under the sea.
+Waterfall,Nature,Medium,I am made of flowing water,Water drops over a cliff in me,I make a loud rushing sound,ARFLLWETA,"Angel Falls in Venezuela is the tallest waterfall, almost 1 kilometer high."
+Tornado,Nature,Hard,I am a spinning funnel of wind,I can lift things off the ground,I look like a twisting cloud,ONOADRT,The strongest tornadoes can have winds over 300 kilometers per hour.
+Thunder,Nature,Easy,I am a loud rumble in the sky,I come after a flash of lightning,I boom during storms,ERNUHDT,Count the seconds after a flash: about 3 seconds means a storm is 1 kilometer away.
+Glacier,Nature,Hard,I am a giant river of ice,I move very slowly,I am found in cold mountains and poles,EGALIRC,Glaciers and ice caps hold most of the world's fresh water.
+Desert,Nature,Easy,I am very dry,I get hardly any rain,I am full of sand and cactus,TSREED,Antarctica is the biggest desert in the world.
+Rainforest,Nature,Medium,"I am a thick, wet forest",I am full of tall trees and loud animals,The Amazon is the largest one,ESRTOIANRF,Rainforests cover just a small part of Earth but hold over half of its plant and animal species.
+Island,Nature,Easy,I am land with water all around me,I can be big or tiny,You need a boat or plane to visit me,DNLISA,Greenland is the largest island in the world.
+Mountain,Nature,Easy,I rise high above the land,I can have snow on my peak,Climbers love to reach my top,NANMOTUI,Mountains form when parts of the Earth's crust push together.
+Lightning,Nature,Medium,I am a flash in the sky,I come with thunderstorms,I am a giant spark of electricity,NHITNLIGG,Lightning is hotter than the surface of the Sun.
+Ocean,Nature,Easy,I am huge and salty,I cover most of the Earth,I am home to whales and sharks,CAONE,The Pacific is the biggest ocean on Earth.
+Cactus,Nature,Medium,I live in the desert,I have sharp spines,I store water in my thick stem,TCCASU,Cacti store water in their thick stems to survive dry weather.
+Sunflower,Nature,Easy,I am a tall yellow flower,I follow the Sun when I am young,My seeds are a tasty snack,LNUFWRSEO,Young sunflowers turn to face the Sun all day long.
+Acorn,Nature,Medium,I am a small nut,Squirrels love to collect me,A mighty oak tree grows from me,NRCOA,An oak tree may be about 20 years old before it makes its first acorns.
+Snowflake,Nature,Medium,I fall from the sky in winter,"I am tiny, cold, and fluffy",No two of me look exactly the same,EFSLKOAWN,Every snowflake has six sides or points.
+Earthquake,Nature,Hard,I make the ground shake,I happen when huge plates of rock move,Scientists measure me with a seismometer,EUTKEQRHAA,Earthquakes happen when giant pieces of the Earth's crust shift suddenly.
+Coral,Nature,Hard,I live in the ocean,Many tiny animals build me,I make colorful reefs for fish,CAORL,Coral reefs cover under 1 percent of the sea floor but shelter about a quarter of ocean species.
+Football,Sports,Easy,I am the most popular sport in the world,Players kick a ball into a goal,I am called soccer in some countries,LBFTAOOL,Football is played by hundreds of millions of people around the world.
+Basketball,Sports,Easy,I use a hoop and an orange ball,Players dribble and shoot,You score by shooting through a net,BSELKAALBT,Basketball was invented in 1891 using peach baskets.
+Tennis,Sports,Easy,Players hit a ball over a net,You use a racket,Wimbledon is my most famous tournament,INESTN,"At Wimbledon, players must wear mostly white clothes."
+Cricket,Sports,Medium,I am played with a bat and a ball,Players score runs,I use wickets and an over has six balls,CECTKRI,A Test cricket match can last up to five days.
+Swimming,Sports,Easy,I take place in a pool,You use strokes like butterfly and freestyle,You race through water,IWMNGSMI,Michael Phelps has won 23 Olympic gold medals in swimming.
+Gymnastics,Sports,Medium,"Athletes flip, spin, and balance","I use a beam, rings, and a floor routine",You need to be very bendy and strong,CIYNMSAGST,A balance beam is only 10 centimeters wide.
+Skateboard,Sports,Medium,I have four wheels and a deck,You ride me and do tricks,An ollie makes me jump,EOKSBADTRA,The ollie trick is named after skateboarder Alan Ollie Gelfand.
+Badminton,Sports,Hard,Players hit a shuttlecock over a net,I use light rackets,I am played indoors with feathers,NTMADNOIB,A badminton shuttlecock can fly faster than 400 kilometers per hour.
+Chess,Sports,Medium,I am a board game with 64 squares,I have a king and queen,You try to win by checkmate,ECHSS,"Chess began in India more than 1,400 years ago."
+Marathon,Sports,Hard,I am a very long running race,I am over 42 kilometers long,Runners train for months to finish me,ATHRNAOM,A marathon is 42.195 kilometers long.
+Volleyball,Sports,Medium,Two teams hit a ball over a high net,"You can bump, set, and spike",You cannot let the ball touch the floor,OLBVLYLEAL,Volleyball was invented in 1895 as a gentler game than basketball.
+Baseball,Sports,Easy,"I use a bat, a ball, and bases",You run around a diamond,A pitcher throws to a batter,BLEASALB,A baseball has exactly 108 red stitches.
+Archery,Sports,Hard,I use a bow and arrows,Players aim at a round target,You try to hit the bullseye,HYACRRE,Archery has been used for hunting for thousands of years.
+Trampoline,Sports,Medium,I am springy and fun,You can bounce high on me,People do flips on me,RPOMILTAEN,The trampoline was invented by George Nissen in the 1930s.
+Magnet,Science,Easy,I attract metal like iron,I have a north and a south pole,I can stick to a fridge,MGNATE,Every magnet has a north pole and a south pole.
+Battery,Science,Medium,I store power in a small case,I make remote controls and toys work,I come in sizes like AA,BEATRYT,The first battery was invented by Alessandro Volta around 1800.
+Electricity,Science,Medium,I make lights and machines work,I travel through wires,Lightning is a giant example of me,YTIECILCETR,Your brain uses tiny electrical signals to send messages.
+Microscope,Science,Hard,I help you see very tiny things,Scientists use me in labs,I make small things look big,ICMCEPOOSR,Antonie van Leeuwenhoek used a microscope to first see tiny bacteria.
+Skeleton,Science,Medium,I am hidden inside your body,I am made of many bones,I give your body shape and support,LTKEESNO,An adult human skeleton has 206 bones.
+Oxygen,Science,Medium,I am a gas in the air,You cannot see me,People and animals need me to breathe,OGXYNE,Plants make oxygen when they turn sunlight into food.
+Dinosaur,Science,Easy,I lived millions of years ago,Scientists find my bones as fossils,T. rex was one of me,SUORDINA,Birds are the living relatives of the dinosaurs.
+Robot,Science,Easy,I am a machine that can follow instructions,I can be programmed by people,I may have metal arms and a screen face,BOTOR,The word robot comes from a Czech word meaning forced work.
+Compass,Science,Medium,I help travelers find their way,I have a needle,My needle points north,ACMSPSO,The compass was first invented in China.
+Thermometer,Science,Hard,I measure temperature,I can tell if you have a fever,I show degrees,RMTHRETOEEM,Normal human body temperature is about 37 degrees Celsius.
+Prism,Science,Hard,I am a glass shape,I split white light into colors,I can make a mini rainbow,SPIMR,A prism splits white light into all the colors of the rainbow.
+Fossil,Science,Medium,I am found in rocks,I show life from long ago,I might be a bone or a footprint,SIOSFL,Fossils can be millions of years old.
+Lighthouse,Science,Medium,I am a tall tower near the sea,I shine a bright light,I guide ships safely,ULESOHIHTG,Lighthouses use special lenses to make their light shine very far.
+Bridge,Science,Easy,I help you cross water,"Cars, trains, and people use me",I connect two sides together,BGIDER,The Golden Gate Bridge is painted a color called International Orange.
+Camera,Science,Easy,I take photos,I have a lens,People say cheese when I click,EAAMCR,The word camera comes from the Latin words for dark room.
+Piano,Science,Easy,I have black and white keys,I make music when you press the keys,I have 88 keys,NAIPO,A grand piano has about 230 strings inside.
+Violin,Science,Medium,I am a musical instrument,I have four strings,You play me with a bow,LVINOI,"A violin has only four strings but can play beautiful, high melodies."
+Guitar,Science,Easy,I am a musical instrument,I usually have six strings,You strum or pluck me,IURAGT,Most guitars have six strings.
+Umbrella,Science,Easy,I keep you dry in the rain,You open me over your head,I can also give you shade,LRLAMUBE,Umbrellas were first used for shade in ancient Egypt and China.
+Bicycle,Science,Easy,I have two wheels,You pedal me to go,You wear a helmet when you ride me,ECBCIYL,Early bicycles called penny-farthings had one giant front wheel.
+Airplane,Science,Easy,I have wings and engines,I fly high in the sky,People travel on me to other countries,ALAPNRIE,The Wright brothers first flight in 1903 lasted only 12 seconds.
+Submarine,Science,Hard,I travel under the sea,I am a type of boat,I can stay underwater for a long time,SIAMBUERN,A submarine dives by filling special tanks with water.
+Helicopter,Science,Medium,I have spinning blades on top,I can hover in the air,I can take off straight up,TCORLPHEIE,"Helicopters can hover, fly sideways, and even fly backwards."
+Train,Science,Easy,I run on tracks,I have many carriages,I go choo choo,ANTIR,Japan's bullet trains can travel at 320 kilometers per hour.
+Pyramid,Geography,Medium,I am a very old stone building,I am found in Egypt,I have a triangle shape,DAIRYMP,"The Great Pyramid of Giza was the tallest building for nearly 4,000 years."
+Equator,Geography,Hard,I am an imaginary line,I run around the middle of the Earth,I split the Earth into north and south,OUQTREA,"Near the equator, day and night last about 12 hours all year."
+Globe,Geography,Easy,I am a round model of the Earth,I show countries and oceans,You can spin me,EOGLB,About 71 percent of the Earth's surface is covered by water.
+Continent,Geography,Hard,I am a huge area of land,There are seven of me on Earth,Asia and Africa are examples,IOECNNNTT,Asia is the biggest continent and Australia is the smallest.
+Passport,Geography,Hard,You need me to travel to other countries,I have your photo and name,I get stamps from airports,SRATSPOP,Passports often get colorful stamps from every country you visit.
+Antarctica,Geography,Hard,I am the coldest continent,I am covered in ice and snow,Penguins live around me,ANTCTCIAAR,Antarctica holds about 90 percent of the world's ice.
+Australia,Geography,Medium,I am both a country and a continent,Kangaroos and koalas live here,The Sydney Opera House is in my biggest city,AASTRAILU,Australia is the only country that is also a whole continent.
+Africa,Geography,Medium,I am the second largest continent,The Sahara desert is in me,Lions and elephants roam on my savannas,RAIFAC,Africa has more than 50 countries.
+Canada,Geography,Medium,I am a country in North America,My flag has a red maple leaf,I am famous for maple syrup and ice hockey,ANDAAC,Canada has more lakes than any other country.
+Brazil,Geography,Medium,I am a country in South America,The Amazon rainforest is in me,I love football and carnival,RLZBAI,Brazil is the only country in South America where most people speak Portuguese.
+Japan,Geography,Medium,I am an island country in Asia,Mount Fuji is in me,Sushi and bullet trains come from me,AAPJN,Japan is made up of thousands of islands.
+Egypt,Geography,Medium,I am a country in Africa,The Nile river flows through me,Pharaohs built pyramids here,PETYG,Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.
+India,Geography,Medium,I am a big country in Asia,The Taj Mahal is in me,I have many languages and festivals,NIAID,India has 22 official languages.
+Mexico,Geography,Medium,I am a country in North America,My food includes tacos and burritos,Ancient Mayans and Aztecs lived here,OMCXEI,Corn was first grown in Mexico thousands of years ago.
+Italy,Geography,Medium,I am shaped like a boot,Rome is my capital,Pizza and pasta come from me,YIATL,"Vatican City, the smallest country in the world, sits inside Rome."
+Sahara,Geography,Hard,I am the biggest hot desert,I am in Africa,I am full of sand dunes and camels,ARHSAA,Some Sahara sand dunes are almost 200 meters tall.
+Everest,Geography,Hard,I am the highest mountain above sea level,I am in the Himalayas,Climbers try to reach my snowy summit,ETVESRE,"Mount Everest is about 8,849 meters tall."

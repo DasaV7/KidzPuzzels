@@ -1,6 +1,7 @@
 import os
 import random
 import re
+import traceback
 from datetime import datetime
 from uuid import uuid4
 
@@ -11,7 +12,13 @@ from services.notification_service import send_email_notification
 from services.puzzle_video_service import create_puzzle_video, safe_video_filename
 from services.sheets_service import get_questions
 from services.youtube_service import upload_video
-from word_game_ui import render_word_game_tab
+
+try:
+    from word_game_ui import render_word_game_tab
+    WORD_GAME_IMPORT_ERROR = None
+except Exception:  # Keep the puzzle tab working and show the real import error in the Word Game tab.
+    render_word_game_tab = None
+    WORD_GAME_IMPORT_ERROR = traceback.format_exc()
 
 os.makedirs("generated", exist_ok=True)
 
@@ -353,4 +360,8 @@ with tab_puzzles:
             st.markdown(f"[📚 Open Kidz_Puzzels playlist]({result['playlist_url']})")
 
 with tab_words:
-    render_word_game_tab(upload_enabled, notify_email)
+    if render_word_game_tab is None:
+        st.error("The Word Game tab could not be loaded. Details:")
+        st.code(WORD_GAME_IMPORT_ERROR)
+    else:
+        render_word_game_tab(upload_enabled, notify_email)
